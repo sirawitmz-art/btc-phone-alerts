@@ -1,7 +1,7 @@
 name: btc-alerts
 on:
   schedule:
-    - cron: '7,37 * * * *'   # every 30 min (GitHub can run 5-20 min late)
+    - cron: '9,39 * * * *'   # every 30 min (GitHub can run 5-20 min late)
   workflow_dispatch:
     inputs:
       test:

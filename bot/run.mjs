@@ -132,15 +132,14 @@ console.log(JSON.stringify({ src: SRC, px: R.px, fav: R.fav, box: R.box, fc: R.f
 const srcLine = SRC === 'spot' ? '⚠ ใช้ราคา Spot (เซิร์ฟเวอร์ดึง Futures ไม่ได้) ตัวเลขอาจต่างจากแดชบอร์ด ~$10–50 เช็กแดชบอร์ดก่อนเข้า' : '';
 const vkTxt = { go: 'เข้าได้', wait: 'รอ/ตั้งรอได้', late: 'ไม่ทันแล้ว', no: 'ยังไม่เข้า', off: 'ไม่เล่น' };
 
-// ---------- B day rule from one-tap ✅/❌ buttons (logged to ntfy topic <TOPIC>-log, no keys) ----------
-const LOG = TOPIC + '-log';
+// ---------- B day rule from one-tap ✅/❌ buttons (logged as messages 'win|loss <key>' in the ntfy topic, no keys) ----------
 const dayOf = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: TZ });
 const today = dayOf(now);
 let dayRes = {};                       // tradeKey -> 'win' | 'loss' (last tap wins)
 async function readLog() {
   if (MOCK || !TOPIC) return;
   try {
-    const r = await fetch('https://ntfy.sh/' + LOG + '/json?poll=1&since=24h');
+    const r = await fetch('https://ntfy.sh/' + TOPIC + '/json?poll=1&since=24h');
     const txt = await r.text();
     for (const line of txt.split('\n')) {
       if (!line.trim()) continue;
@@ -160,9 +159,10 @@ if (bStop && !st.fired['stop:' + today]) {
   await push('🛑 หยุด B วันนี้', (nLoss >= 2 ? 'แพ้ครบ ' + nLoss + ' ไม้แล้ว' : 'เทรดครบ ' + nTrades + ' ไม้แล้ว') + ' (ตามกฎ)\nบอทจะไม่เตือน B จนถึงพรุ่งนี้ · SMA ยังเตือนตามปกติ', 4, ['octagonal_sign']);
   st.fired['stop:' + today] = now; changed = true;
 }
+// Buttons post back into the MAIN topic so Mark sees an instant "logged" notification on his phone.
 const tapActions = key => [
-  { action: 'http', label: '✅ ชนะ', url: 'https://ntfy.sh/' + LOG, method: 'POST', body: 'win ' + key, clear: false },
-  { action: 'http', label: '❌ แพ้', url: 'https://ntfy.sh/' + LOG, method: 'POST', body: 'loss ' + key, clear: false }];
+  { action: 'http', label: '✅ ชนะ', url: 'https://ntfy.sh/' + TOPIC, method: 'POST', headers: { Title: 'Logged', Tags: 'memo', Priority: '2' }, body: 'win ' + key + ' · บันทึกแล้ว ✅ ชนะ (บอทนับให้รอบถัดไป)', clear: true },
+  { action: 'http', label: '❌ แพ้', url: 'https://ntfy.sh/' + TOPIC, method: 'POST', headers: { Title: 'Logged', Tags: 'memo', Priority: '2' }, body: 'loss ' + key + ' · บันทึกแล้ว ❌ แพ้ (บอทนับให้รอบถัดไป)', clear: true }];
 
 // ---------- Track B: new "go" signals ----------
 for (const T of [1, -1]) {

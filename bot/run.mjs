@@ -1,0 +1,181 @@
+// BTC phone alerts: runs the real dashboard (index.html = v38) in headless Chrome,
+// reads Track B (ไม้ 1 / ไม้ 2) and Track A (SMA 10/40) signals, pushes NEW ones to ntfy.
+// Public Binance market data only. No API keys anywhere.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const TOPIC = process.env.NTFY_TOPIC || '';
+const FORCE = process.env.FORCE_TEST === '1';
+const DRY = process.env.DRY_RUN === '1';          // print instead of sending
+const MOCK = process.env.MOCK_DIR || '';          // local test: serve klines from files
+const DASH = process.env.DASH_URL || '';
+const STATE = process.env.STATE_FILE || path.join(ROOT, 'state.json');
+const TZ = 'Australia/Melbourne';
+if (!TOPIC && !DRY) { console.error('Missing NTFY_TOPIC'); process.exit(1); }
+
+const fmt = (x, d = 0) => x == null || isNaN(x) ? '–' : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const melTime = ms => new Date(ms).toLocaleString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+const strip = s => String(s || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+
+const st = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : {};
+st.fired = st.fired || {};
+let changed = false;
+const now = Date.now();
+for (const k in st.fired) if (now - st.fired[k] > 10 * 864e5) { delete st.fired[k]; changed = true; }
+
+async function push(title, message, priority = 3, tags = []) {
+  if (DRY) { console.log('\n[DRY ntfy]', title, '\n' + message); return; }
+  const body = { topic: TOPIC, title, message, priority, tags };
+  if (DASH) body.click = DASH;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      console.log('ntfy', r.status, title);
+      if (r.ok) return;
+    } catch (e) { console.log('ntfy error', String(e)); }
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  throw new Error('ntfy failed');
+}
+
+// ---------- data routing: Futures first, Spot (data-api.binance.vision) if Futures is blocked ----------
+let SRC = 'futures', futBlocked = false;
+const SPOT = 'https://data-api.binance.vision/api/v3';
+function spotUrl(u) {
+  const m = u.match(/\/fapi\/v1\/(klines|ticker\/24hr|ticker\/price|time)(\?.*)?$/);
+  if (!m) return null;
+  let q = m[2] || '';
+  q = q.replace(/limit=(\d+)/, (_, n) => 'limit=' + Math.min(1000, +n));
+  return SPOT + '/' + m[1] + q;
+}
+async function handleFapi(route) {
+  const u = route.request().url();
+  if (MOCK) {
+    const m = u.match(/klines\?symbol=BTCUSDT&interval=(\w+)/);
+    if (m && fs.existsSync(path.join(MOCK, m[1] + '.json'))) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(MOCK, m[1] + '.json'), 'utf8') });
+    if (/ticker\/24hr/.test(u) && fs.existsSync(path.join(MOCK, 'ticker.json'))) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(MOCK, 'ticker.json'), 'utf8') });
+    return route.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: 'mock' });
+  }
+  if (!futBlocked) {
+    try {
+      const r = await route.fetch({ timeout: 15000 });
+      if (r.ok()) return route.fulfill({ response: r, headers: { ...r.headers(), 'access-control-allow-origin': '*' } });
+      if ([451, 403].includes(r.status())) { futBlocked = true; console.log('Futures blocked here (' + r.status() + '), using Spot'); }
+      else return route.fulfill({ response: r });
+    } catch (e) { console.log('fapi error', String(e)); futBlocked = true; }
+  }
+  const s = spotUrl(u);
+  if (!s) return route.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: 'no spot equivalent' });
+  SRC = 'spot';
+  try {
+    const r = await route.fetch({ url: s, timeout: 15000 });
+    return route.fulfill({ status: r.status(), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: await r.text() });
+  } catch (e) { return route.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: String(e) }); }
+}
+
+// ---------- run the dashboard ----------
+const launch = { headless: true };
+if (process.env.CHROME_CHANNEL) launch.channel = process.env.CHROME_CHANNEL;
+const browser = await chromium.launch(launch);
+let R;
+try {
+  const ctx = await browser.newContext({ timezoneId: TZ, locale: 'th-TH', viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => {
+    try { localStorage.setItem('btcdash_pin_v1', 'none'); } catch (e) {}
+    window.WebSocket = undefined;                       // polling only
+    window.__N = [];
+    window.Notification = class { static permission = 'granted'; static requestPermission() { return Promise.resolve('granted'); } constructor() {} };
+  });
+  await ctx.route('https://dash.local/**', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(path.join(ROOT, 'index.html')) }));
+  await ctx.route(/https:\/\/fapi\.binance\.com\/.*/, handleFapi);
+  await ctx.route(/https:\/\/(fstream|www)\.binance\.com\/.*/, r => r.abort());
+  const page = await ctx.newPage();
+  page.on('pageerror', e => console.log('pageerror', String(e).slice(0, 200)));
+  await page.goto('https://dash.local/index.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForFunction(() => typeof LAB !== 'undefined' && LAB.side && (LAB.side[1] !== undefined || LAB.side[-1] !== undefined) && S.px > 0 && typeof smClosed === 'function' && (smClosed() || []).length > 45, null, { timeout: 90000, polling: 1000 });
+  R = await page.evaluate(() => {
+    const N = [];
+    window.notifyOnce = (k, t, b) => { if (/^(sma|bgo):/.test(k)) N.push({ k, t, b }); };
+    try { smRender(); } catch (e) {}
+    try { labRender(); } catch (e) {}
+    const o = labBase();
+    const side = {};
+    for (const T of [1, -1]) {
+      const e = LAB.side[T];
+      if (!e) { side[T] = null; continue; }
+      let eta = ''; try { eta = b38Eta(e, o); } catch (_) {}
+      side[T] = { vk: e.vk, vt: e.vt, key: e.key, kind: e.kind ? e.kind.k : null, grid: !!e.grid, entry: e.entry, rung: e.rung, SL: e.SL, TP: e.TP, qty: e.qty, lev: e.lev, liq: e.liq, slPct: e.slPct, gainU: e.gainU, lossU: e.lossU, status: e.status, eta };
+    }
+    const fc = LAB.fc || {};
+    const lastD = (smClosed() || []).slice(-1)[0];
+    return { px: S.px, N, side, fav: LAB.fav, box: LAB.box ? { kind: LAB.box.kind, D: LAB.box.D, U: LAB.box.U } : null,
+      fc: { dir: fc.dir, target: fc.target, why: fc.why }, dirD: o ? o.dirD : null, dir4: o ? o.dir4 : null, wc: o && o.wc ? o.wc.txt : '',
+      smTitle: (document.getElementById('sm_title') || {}).textContent || '', lastDaily: lastD ? lastD.t : null,
+      k15: (S.k['15m'] || []).slice(-1)[0]?.t };
+  });
+} catch (e) {
+  console.error('dashboard run failed', e);
+  const key = 'err:' + Math.floor(now / (6 * 36e5));
+  if (!st.fired[key]) { await push('⚠ บอท BTC ดึงข้อมูลไม่ได้', 'รอบนี้ล้มเหลว จะลองใหม่รอบหน้าเอง\n' + String(e.message || e).slice(0, 200) + '\nถ้าเห็นข้อความนี้ซ้ำหลายครั้ง บอก Claude', 3, ['warning']); st.fired[key] = now; changed = true; }
+  if (changed) fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
+  await browser.close();
+  process.exit(0);
+}
+await browser.close();
+if (DRY && process.env.TEST_GO) { const e = R.side[+process.env.TEST_GO]; if (e) e.vk = 'go'; R.N.push({ k: 'sma:test:1', t: '▲ SMA 10/40 → LONG', b: 'แท่งรายวันปิด 1 · SL 2 · 0.001 BTC 5x · ถามก่อนเปิดออเดอร์' }); }
+console.log(JSON.stringify({ src: SRC, px: R.px, fav: R.fav, box: R.box, fc: R.fc, dirD: R.dirD, side: R.side, notes: R.N, sma: R.smTitle }, null, 1));
+
+const srcLine = SRC === 'spot' ? '⚠ ใช้ราคา Spot (เซิร์ฟเวอร์ดึง Futures ไม่ได้) ตัวเลขอาจต่างจากแดชบอร์ด ~$10–50 เช็กแดชบอร์ดก่อนเข้า' : '';
+const vkTxt = { go: 'เข้าได้', wait: 'รอ/ตั้งรอได้', late: 'ไม่ทันแล้ว', no: 'ยังไม่เข้า', off: 'ไม่เล่น' };
+
+// ---------- Track B: new "go" signals ----------
+for (const T of [1, -1]) {
+  const e = R.side[T];
+  if (!e || e.vk !== 'go') continue;
+  const key = 'bgo:' + e.key;
+  if (st.fired[key]) continue;
+  const L = T > 0, other = R.side[-T];
+  const title = (L ? '▲ B LONG' : '▼ B SHORT') + ' · ไม้ ' + (e.kind || '?') + (e.grid ? ' (กรอบ)' : '') + ' เข้าได้';
+  const lines = [
+    (e.grid ? 'ตั้ง Limit ' + (L ? 'Buy ' : 'Sell ') : 'เข้า ~') + fmt(e.entry),
+    'SL ' + fmt(e.SL) + ' (' + (e.slPct || 0).toFixed(2) + '%) · TP ' + fmt(e.TP) + ' (+' + fmt(Math.abs(e.TP - e.entry)) + ')',
+    fmt(e.qty, 3) + ' BTC · ' + e.lev + 'x Isolated · ได้ ~+' + fmt(e.gainU, 2) + ' / เสีย ~−' + fmt(e.lossU, 2) + ' USDT',
+    'ราคาตอนนี้ ' + fmt(R.px) + ' · ' + melTime(now) + ' (เมลเบิร์น)',
+    e.eta ? '⏱ ' + strip(e.eta) : '',
+    other ? 'อีกฝั่ง: ' + vkTxt[other.vk] : '',
+    'ไม่ทันถ้าราคาวิ่งเลยไปแล้ว · เช็กกฎวันนี้ (แพ้ 2 ไม้/วัน หยุด, สูงสุด 3 ไม้)',
+    'B ยังไม่ผ่าน backtest · Mark กดเอง ตั้ง SL พร้อมเปิด',
+    srcLine];
+  await push(title, lines.filter(Boolean).join('\n'), 5, [L ? 'green_circle' : 'red_circle']);
+  st.fired[key] = now; changed = true;
+}
+
+// ---------- Track A: SMA 10/40 new cross (dashboard's own notifyOnce key) ----------
+for (const n of R.N.filter(x => x.k.startsWith('sma:'))) {
+  if (st.fired[n.k]) continue;
+  await push('A · ' + n.t, n.b + '\n' + melTime(now) + ' (เมลเบิร์น)\n' + srcLine, 5, ['chart_with_upwards_trend']);
+  st.fired[n.k] = now; changed = true;
+}
+
+// ---------- daily 8 AM Melbourne summary (proves the bot is alive) or manual test ----------
+const hourMel = +new Date(now).toLocaleString('en-US', { timeZone: TZ, hour: '2-digit', hour12: false });
+const day = new Date(now).toLocaleDateString('en-CA', { timeZone: TZ });
+if (FORCE || (hourMel >= 8 && st.daily !== day)) {
+  const sd = T => { const e = R.side[T]; if (!e) return (T > 0 ? '▲ LONG' : '▼ SHORT') + ': ข้อมูลไม่พอ'; return (T > 0 ? '▲ LONG' : '▼ SHORT') + ' ไม้ ' + (e.kind || '?') + ': ' + vkTxt[e.vk] + ' · เข้า ' + fmt(e.entry) + ' SL ' + fmt(e.SL) + ' TP ' + fmt(e.TP); };
+  const msg = [
+    'ราคา ' + fmt(R.px) + ' · ' + melTime(now),
+    R.box ? 'ภาพใหญ่: ออกข้าง ' + R.box.kind + ' ' + fmt(R.box.D) + '–' + fmt(R.box.U) : 'รายวัน ' + (R.dirD > 0 ? 'ขึ้น' : R.dirD < 0 ? 'ลง' : 'ออกข้าง') + ' · 4H ' + (R.dir4 > 0 ? 'ขึ้น' : R.dir4 < 0 ? 'ลง' : 'ออกข้าง'),
+    R.fc && R.fc.target ? 'ขาถัดไป: ' + (R.fc.dir > 0 ? '▲ ขึ้น' : '▼ ลง') + 'ไปแถว ' + fmt(R.fc.target) : '',
+    sd(1), sd(-1),
+    'A (SMA): ' + strip(R.smTitle),
+    srcLine || 'ข้อมูล Binance Futures',
+    'บอทเช็กทุก ~30 นาที (GitHub อาจช้ากว่านี้) เตือนเฉพาะสัญญาณใหม่'];
+  await push(FORCE ? '✅ ทดสอบแจ้งเตือน BTC' : '☀ สรุปเช้า BTC', msg.filter(Boolean).join('\n'), 2, ['spiral_notepad']);
+  if (!FORCE) { st.daily = day; changed = true; }
+}
+
+if (changed && (!DRY || process.env.STATE_FILE)) fs.writeFileSync(STATE, JSON.stringify(st, null, 1) + '\n');
+console.log('done', { src: SRC, changed });

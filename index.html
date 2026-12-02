@@ -232,6 +232,12 @@ details.oldsr{border:1px dashed var(--line);padding:10px 14px;margin-top:6px}det
 .pvv{font-size:13px;padding:5px 8px;border-left:3px solid var(--line);background:#0c0c0c}.pvv.go{border-color:var(--long);color:var(--long)}.pvv.warn{border-color:#FFB547;color:#FFB547}.pvv.up{border-color:var(--long)}.pvv.down{border-color:var(--short)}
 @media(max-width:760px){.pvg{grid-template-columns:1fr 1fr}}
 .altn{margin-top:8px;font-size:12px;color:var(--ink2);border-top:1px dotted var(--line);padding-top:6px}
+.pv2{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:7px 0;border-top:1px dotted var(--line);font-variant-numeric:tabular-nums}.pv2:first-child{border-top:0;padding-top:0}
+.bdg{font-size:12px;font-weight:600;padding:2px 8px;border:1px solid}.bdg.ok{color:var(--long);border-color:var(--long);background:rgba(57,217,138,.1)}.bdg.late{color:#FFB547;border-color:rgba(255,181,71,.6)}.bdg.tp{color:var(--ink2);border-color:var(--line)}.bdg.sl{color:var(--short);border-color:rgba(255,95,86,.5)}
+.pvd{flex-basis:100%;font-size:12.5px;color:var(--ink2)}.pvd.ok{color:var(--long)}
+#b_toast{position:fixed;right:16px;bottom:16px;z-index:60;max-width:340px;background:#111;border:1px solid var(--line);border-left:4px solid #FFB547;padding:10px 30px 10px 12px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.5)}#b_toast.ok{border-left-color:var(--long)}#b_toast div{color:var(--ink2);margin-top:4px;font-size:12.5px}#b_toast button{position:absolute;top:4px;right:6px;background:none;border:0;color:var(--ink2);font-size:18px;cursor:pointer}
+.b41{grid-template-columns:1.2fr 1fr!important}
+@media(max-width:760px){#b_toast{left:16px;right:16px;max-width:none}}
 @media(max-width:760px){.labtf{grid-template-columns:1fr!important}.b37g{grid-template-columns:1fr}.grs{grid-template-columns:1fr}}
 </style>
 </head>
@@ -301,19 +307,15 @@ details.oldsr{border:1px dashed var(--line);padding:10px 14px;margin-top:6px}det
     <div id="b_prev"><div class="lbl">กำลังคำนวณ…</div></div>
   </div>
 
-  <div class="card c12" id="bPlanCard">
-    <h2>B · แผนราคา <span class="sub">ราคาตอนนี้อยู่ตรงไหน · ตั้ง Limit ที่ไหน · ไม้เท่าไร</span></h2>
-    <div id="bPlan"><div class="lbl">กำลังคำนวณ…</div></div>
-  </div>
-
   <div class="card c12" id="bOrder">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-      <h2 style="margin:0">ใบเตรียมออเดอร์ B</h2><span class="lbl">ขนาดไม้คิดจากทุนจริง · ทึบ = ครบเงื่อนไข · จาง = ยังไม่เข้า</span>
+      <h2 style="margin:0">B · แผนราคา + ใบเตรียมออเดอร์</h2><span class="lbl">ทึบ = ครบเงื่อนไข · จาง = ยังไม่เข้า · ไม้ 0.005 BTC</span>
     </div>
     <div class="form" style="grid-template-columns:repeat(auto-fit,minmax(200px,320px));margin-bottom:10px;align-items:end">
       <div><button class="btn" id="b_view" type="button">ดูกราฟ 15m (กราฟล่าง)</button></div>
       <div><button class="btn" id="b_log" type="button">จดไม้นี้ลงบันทึก</button></div>
     </div>
+    <div id="bPlan" style="margin-bottom:12px"><div class="lbl">กำลังคำนวณ…</div></div>
     <div class="tickets" id="b_tk"></div>
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <a class="btn pri" href="https://www.binance.com/en/futures/BTCUSDT" target="_blank" rel="noopener">เปิด Binance Futures</a>
@@ -403,7 +405,7 @@ details.oldsr{border:1px dashed var(--line);padding:10px 14px;margin-top:6px}det
           <div><label>คะแนน checklist (B)</label><input id="j_sc" type="number" min="0" max="10" step="1" placeholder="0–10"></div>
           <div style="grid-column:span 3"><label>พลาดอะไร / เรียนรู้อะไร</label><input id="j_m" type="text" maxlength="200" placeholder="เช่น เข้าก่อนแท่งปิด, SL แคบไป, ทำตามแผนครบ"></div>
           <div><label>ทำตามกฎครบ</label><select id="j_r"><option>ใช่</option><option>ไม่</option></select></div>
-          <div style="grid-column:span 2"><button class="btn pri" id="j_add">บันทึกไม้นี้</button> <button class="btn" id="j_sync" style="display:none">ดึงผลจาก Binance</button></div>
+          <div style="grid-column:span 2"><button class="btn pri" id="j_add">บันทึกไม้นี้</button> <button class="btn" id="j_sync" style="display:none">จดอัตโนมัติจาก Binance (กดเพื่อดึงตอนนี้)</button></div>
         </div>
 <div style="overflow-x:auto;max-width:100%">        <table style="margin-top:10px"><thead><tr><th>#</th><th>วันที่</th><th>ฝั่ง</th><th class="num">เข้า</th><th class="num">ออก</th><th class="num">กำไร/ขาดทุน</th><th class="num">ยอดหลังไม้</th><th>คะแนน · พลาดอะไร</th><th>ตามกฎ</th><th></th></tr></thead><tbody id="j_rows"></tbody></table></div>
       </div>
@@ -591,7 +593,7 @@ function renderAcct(){const a=acct(),RJ=JR,n=RJ.length,w=RJ.filter(x=>+x.p>0).le
   $('a_work').textContent=fmt(a.work,2)+' USDT';$('a_streak').innerHTML=a.streak>=5?`<span class="down">${a.streak} ไม้ · ถึงจุดหยุด พักระบบ A แล้วทบทวน</span>`:a.streak+' ไม้';$('a_nextrisk').textContent=fmt(a.riskU,2)+' USDT';
   $('a_mleft').innerHTML=a.mHit?'<span class="down">ถึงเพดานแล้ว หยุดจนขึ้นเดือนใหม่</span>':fmt(a.mLeft,2)+' USDT';
   $('a_src').textContent=(API.ok?'เงินทำงานคิดจากยอดจริงใน Binance':'เงินทำงานคิดจากทุนเริ่มต้นบวกผลทุกไม้ในบันทึก')+' · เพดานขาดทุนนับตามเดือนเวลาเครื่องนี้ (Melbourne) จากไม้ในบันทึกเท่านั้น';
-  let run=A.start;$('j_rows').innerHTML=JR.length?JR.map((x,i)=>{const lab=x.sys==='LAB';run+=(+x.p||0);return `<tr><td>${i+1}</td><td>${x.d||''}</td><td class="${x.s==='Long'?'up':x.s==='Short'?'down':''}">${x.s==='Long'?'▲ Long':x.s==='Short'?'▼ Short':(x.s||'–')} <span class="pill">${x.sys==='SMA'?'A SMA':lab?'B ระยะสั้น':'S/R เดิม'}</span></td><td class="num">${fmt(+x.e)}</td><td class="num">${fmt(+x.x)}</td><td class="num ${+x.p>=0?'up':'down'}">${sgn(+x.p,2)}</td><td class="num">${fmt(run,2)}</td><td class="jm">${x.sc!=null&&x.sc!==''?'<b>'+x.sc+'/10</b> ':''}${(x.m||'').replace(/[<>&]/g,'')}</td><td><select class="jsel" data-i="${i}"><option${x.r==='ใช่'?' selected':''}>ใช่</option><option${x.r==='ไม่'?' selected':''}>ไม่</option></select></td><td><button class="copy" data-del="${i}">ลบ</button></td></tr>`;}).join(''):'<tr><td colspan="10" class="lbl">ยังไม่มีไม้ที่บันทึก ปิดไม้แรกแล้วกรอกผลด้านบน</td></tr>';
+  let run=A.start;$('j_rows').innerHTML=JR.length?JR.map((x,i)=>{const lab=x.sys==='LAB';run+=(+x.p||0);return `<tr><td>${i+1}</td><td>${x.d||''}</td><td class="${x.s==='Long'?'up':x.s==='Short'?'down':''}">${x.s==='Long'?'▲ Long':x.s==='Short'?'▼ Short':(x.s||'–')} <span class="pill">${x.sys==='SMA'?'A SMA':lab?'B ระยะสั้น'+(x.k?' · ไม้ '+x.k:''):'S/R เดิม'}</span></td><td class="num">${fmt(+x.e)}</td><td class="num">${fmt(+x.x)}</td><td class="num ${+x.p>=0?'up':'down'}">${sgn(+x.p,2)}</td><td class="num">${fmt(run,2)}</td><td class="jm">${x.sc!=null&&x.sc!==''?'<b>'+x.sc+'/10</b> ':''}${(x.m||'').replace(/[<>&]/g,'')}</td><td><select class="jsel" data-i="${i}"><option${x.r==='ใช่'?' selected':''}>ใช่</option><option${x.r==='ไม่'?' selected':''}>ไม่</option></select></td><td><button class="copy" data-del="${i}">ลบ</button></td></tr>`;}).join(''):'<tr><td colspan="10" class="lbl">ยังไม่มีไม้ที่บันทึก ปิดไม้แรกแล้วกรอกผลด้านบน</td></tr>';
   document.querySelectorAll('#j_rows select').forEach(s=>s.onchange=()=>{JR[+s.dataset.i].r=s.value;saveAll();renderAll();});
   document.querySelectorAll('#j_rows [data-del]').forEach(b=>b.onclick=()=>{JR.splice(+b.dataset.del,1);saveAll();renderAll();});}
 
@@ -829,7 +831,7 @@ function renderTop(){if(!cS)return;const b=S.k['1d'];if(!b||!b.length)return;try
   if(d&&d.length>45){const R=smEngine(d);if(R.pos){cSL.push(cS.createPriceLine({price:R.pos.e,color:'rgba(224,224,224,.6)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'เข้า SMA '+(R.pos.dir>0?'L':'S')}));cSL.push(cS.createPriceLine({price:R.pos.sl,color:'rgba(255,95,86,.8)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'SL ระบบ'}));}}
   if(!topDone){chartS.timeScale().setVisibleLogicalRange({from:Math.max(0,b.length-120),to:b.length+3});topDone=true;}}catch(e){console.log('top',e);}}
 function renderLegend(){const el=$('lg2');if(!el)return;const is1h=S.tf==='1h',it=[];
-  if(LAB.box)it.push(['dash','rgba(255,214,102,.9)','ขอบกรอบ'],['dash','rgba(57,217,138,.8)','Limit ซื้อ'],['dash','rgba(255,95,86,.8)','Limit ขาย']);else it.push(['','rgba(255,95,86,.8)','แนวต้าน'],['','rgba(57,217,138,.8)','แนวรับ']);if(IND.wave)it.push(['','rgba(201,167,255,.8)','ขา wave + เลขขา']);if(IND.cdl)it.push(['blk','rgba(255,214,102,.9)','แท่งกลับตัวที่ยืนยันแล้ว']);it.push(['dash','rgba(224,224,224,.6)','แผน B SL/TP']);if(false){
+  if(LAB.box)it.push(['dash','rgba(255,214,102,.9)','ขอบกรอบ'],['dash','rgba(255,181,71,.95)','ไม้ 1 เข้า/SL/TP'],['dash','rgba(201,167,255,.95)','ไม้ 2 เข้า/SL/TP']);else it.push(['','rgba(255,95,86,.8)','แนวต้าน'],['','rgba(57,217,138,.8)','แนวรับ']);if(IND.wave)it.push(['','rgba(201,167,255,.8)','ขา wave + เลขขา']);if(IND.cdl)it.push(['blk','rgba(255,214,102,.9)','แท่งกลับตัวที่ยืนยันแล้ว']);if(!LAB.box)it.push(['dash','rgba(255,181,71,.95)','ไม้ 1 เข้า/SL/TP'],['dash','rgba(201,167,255,.95)','ไม้ 2 เข้า/SL/TP']);if(false){
     if(IND.cand)it.push(['blk','rgba(255,138,128,.7)','? = จุดกลับตัวรอยืนยัน']);if(IND.miss)it.push(['blk',COL.miss,'จุดทะลุที่ไม่นับ']);}
   if(IND.sma)it.push(['',COL.s10,'SMA 10'],['',COL.s40,'SMA 40']);if(IND.e20)it.push(['','rgba(255,241,118,.7)','EMA 20']);if(IND.e50)it.push(['','rgba(255,255,255,.6)','EMA 50']);if(IND.e200)it.push(['','rgba(224,64,251,.7)','EMA 200']);if(IND.bb)it.push(['','rgba(120,144,156,.7)','Bollinger']);
   el.innerHTML=it.map(([k,c,t])=>`<span class="${k}" style="--c:${c}">${t}</span>`).join('');}
@@ -1510,7 +1512,8 @@ function b37Render(o,lim,EV,FAV,box,fc){const el=$('bPlan');if(!el)return;const 
       `<div class="tkrow"><span>คุ้มเสียไหม</span><b class="${e.inTime?'up':'warn'}">ได้ ${e.netR.toFixed(1)} เท่าของที่เสีย</b></div></div>`;};
     mid=`<div class="bp-k">แผนเล่นกรอบ (แนว grid) · ${box.kind}</div><div class="lbl" style="margin:2px 0 8px">ซื้อใกล้ขอบล่าง ขายใกล้ขอบบน · <b>กลางกรอบไม่เข้า</b> · เป้าต่อขา ${fmt(b37Step(box.W))} ดอลลาร์ (ปรับให้คุ้มเสียอัตโนมัติ) · ถ้ากรอบแตกให้ยกเลิก Limit ที่ค้าง${box.apex?' · <span class="warn">สามเหลี่ยม 4H บีบใกล้จุดยอด อาจแตกแรง ใช้ไม้เล็กสุด</span>':''}</div><div class="grs">${r(1)}${r(-1)}</div>`;}
   else{const e=EV[FAV];mid=`<div class="bp-k">แผนฝั่ง${FAV>0?'ขึ้น (LONG)':'ลง (SHORT)'} · ${e&&e.kind?e.kind.t:''}</div>`+(e?`<div class="bp-how">${e.vt}</div><div class="tkrow"><span>เข้า</span><b>${fmt(e.entry)}</b></div><div class="tkrow"><span>เป้าเร็ว (500–1,000)</span><b class="up">${fmt(e.tp1)}</b></div><div class="tkrow"><span>เป้าเต็ม (${e.kind&&e.kind.k===1?'ไม้ 1 ถือต่อได้':'ไม้ 2 ไม่ถือถึงนี่'})</span><b class="up">${fmt(e.TPfull||e.TP)}</b></div><div class="tkrow"><span>SL (ปลายขาพัก)</span><b class="down">${fmt(e.SL)}</b></div>`:'<div class="lbl">ข้อมูลยังไม่พอ</div>');}
-  el.innerHTML=`<div class="b37g"><div><div class="bp-k">บันไดราคา (บน → ล่าง · ตัวเลขขวา = ห่างจากราคาตอนนี้)</div><div class="ladder">${b37Ladder(o,box,fc,EV)}</div></div><div>${mid}</div></div>`+
+  const info=box?`<div class="bp-k">โหมดเล่นกรอบ (grid) · ${box.kind}</div><div class="lbl" style="margin-top:4px">ซื้อใกล้ขอบล่าง ขายใกล้ขอบบน · <b>กลางกรอบไม่เข้า</b> · ถ้ากรอบแตกให้ยกเลิก Limit ที่ค้าง</div>`:`<div class="bp-k">โหมดตามขา · ${o.dir4>0?'4H ขึ้น':o.dir4<0?'4H ลง':'4H ไม่ชัด'}</div>`;
+  el.innerHTML=`<div class="b37g b41"><div><div class="bp-k">บันไดราคา (บน → ล่าง · ตัวเลขขวา = ห่างจากราคาตอนนี้)</div><div class="ladder">${b37Ladder(o,box,fc,EV)}</div></div><div>${info}<div class="lbl" style="margin-top:8px">ไม้ 1 <span class="ktag k1">ส้ม</span> = ตามเทรนด์รายวัน · ไม้ 2 <span class="ktag k2">ม่วง</span> = ตามขา wave ทั้งขึ้นและลง · ฝั่งเดียวกัน = เข้าแค่ไม้เดียว · รายละเอียดแต่ละไม้อยู่ในใบเตรียมออเดอร์ข้างล่าง</div></div></div>`+
     `<div class="lbl" style="margin-top:8px">% ขึ้นก่อน/ลงก่อน มาจากกราฟ 1H ${st?st.days:'–'} วัน ช่วงที่สภาพเหมือนตอนนี้ ${st?st.N:0} ชม. (ขึ้นก่อน ${st?st.up:0} · ลงก่อน ${st?st.dn:0}) ${st&&st.N<20?'· <span class="warn">ตัวอย่างน้อย</span>':''} · ระบบ B ยังไม่ผ่าน backtest ใช้ประกอบการตัดสินใจเท่านั้น</div>`;}
 function labRender(){try{if(!$('bHero'))return;const o=labBase(),lim=labLimits();
   window.LABLIM=`วันนี้ <b>${lim.n}</b> / ${lim.mx} ไม้ · <span class="${lim.pct<0?'down':''}">${lim.pct>=0?'+':''}${lim.pct.toFixed(2)}%</span>${lim.stop?' · <span class="down">หยุดวันนี้</span>':''}`;
@@ -1546,7 +1549,7 @@ function labRender(){try{if(!$('bHero'))return;const o=labBase(),lim=labLimits()
       row('Take profit',`${fmt(e.TP)} <span class="lbl">+${fmt(Math.abs(e.TP-e.entry))}</span>${cp(Math.round(e.TP))}`)+
       row('Amount',q?`${e.qty.toFixed(3)} BTC${cp(e.qty.toFixed(3))}`:`<span class="lbl">0.001 BTC เสี่ยง ${e.minRisk==null?'–':e.minRisk.toFixed(1)}% · ไม่เข้า</span>`)+
       row(`Leverage ${e.lev}x Isolated <span class="lbl">(คิดให้)</span>`,`Liq ${fmt(e.liq)} <span class="lbl">${e.liqOk?'โดน SL ก่อน ✓':'✕'}</span>`)+
-      row('ถึง TP / โดน SL',q?`<span class="up">+${fmt(e.gainU,2)}</span> / <span class="down">−${fmt(e.lossU,2)}</span> USDT`:'–')+'</div>'));}
+      row('ถึง TP / โดน SL',q?`<span class="up">+${fmt(e.gainU,2)}</span> / <span class="down">−${fmt(e.lossU,2)}</span> USDT`:'–')+b40Alt(ALT[T])+'</div>'));}
   $('b_cond').innerHTML=out.join('');$('b_tk').innerHTML=tks.join('');
   try{b37Render(o,lim,EV,FAV,box,fc);}catch(e){console.log('b37plan',e);}
   try{b39Render(o,EV);}catch(e){console.log('b39prev',e);}
@@ -1560,7 +1563,7 @@ function labRender(){try{if(!$('bHero'))return;const o=labBase(),lim=labLimits()
     $('b_title').textContent=w&&!w.grid&&box?'ออกข้าง · ไม้ 2: '+w.vt:box?(w&&w.grid&&w.vk==='wait'?`ออกข้าง · ตั้ง Limit ${FAV>0?'ซื้อ':'ขาย'}รอที่ ${fmt(w.rung)} ได้`:'ออกข้าง · ราคากลางกรอบ รอใกล้ขอบ'):(w?(w.vk==='wait'?'รอแท่งปิดยืนยัน ยังไม่ต้องทำอะไร':w.vk==='late'?'ขานี้ไม่ทันแล้ว รอขาถัดไป':'ยังไม่ครบ'):'รอ');}
   $('b_kicker').textContent='คิดจากแท่งที่ปิดแล้ว · อัปเดต '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
   $('b_chips').innerHTML=(LAB.plan&&LAB.plan.valid?`<span class="chip">เข้า ${fmt(LAB.plan.entry)}</span><span class="chip">SL ${fmt(LAB.plan.SL)}</span><span class="chip">TP ${fmt(LAB.plan.TP)}</span><span class="chip ${LAB.plan.inTime?'ok':'no'}">ได้:เสีย ${LAB.plan.netR.toFixed(1)} : 1</span>`:'')+(lim.stop?`<span class="chip bad">หยุดวันนี้: ${lim.why}</span>`:'');
-  try{const k=(box?box.src+Math.round(box.U)+Math.round(box.D):'t')+':'+(LAB.plan?Math.round(LAB.plan.SL)+'/'+Math.round(LAB.plan.TP):'');if(k!==LAB._dk){LAB._dk=k;drawLines();renderLegend();}}catch(_){}
+  try{const k=(box?box.src+Math.round(box.U)+Math.round(box.D):'t')+':'+b41Plans().map(e=>Math.round(e.entry)+'/'+Math.round(e.SL)+'/'+Math.round(e.TP)).join(',');if(k!==LAB._dk){LAB._dk=k;drawLines();renderLegend();}}catch(_){}
 }catch(e){console.log(e);try{$('b_title').textContent='คำนวณส่วน B ไม่ได้: '+(e.message||e);}catch(_){}}}
 /* ราคาสดข้างภาพใหญ่ (ทุก 1.5 วินาที) */
 setInterval(()=>{try{const e=$('b_px');if(e&&S.px)e.textContent=fmt(S.px);const c=$('chg');document.querySelectorAll('.lpx').forEach(x=>{if(S.px)x.textContent=fmt(S.px);});document.querySelectorAll('.lchg').forEach(x=>{if(c){x.textContent=c.textContent;x.className='lchg '+c.className;}});}catch(_){}} ,1500);
@@ -1569,9 +1572,9 @@ drawLines=function(){_drawLinesV31();try{if(!series)return;const b0=S.k[S.tf];if
   const pl=(price,color,title,st=2,w=1)=>lines.push(series.createPriceLine({price,color,lineWidth:w,lineStyle:st,axisLabelVisible:true,title}));
   try{resS.setData([]);supS.setData([]);}catch(e){}
   const box=LAB.box,p=LAB.plan,showB=S.tf!=='1d';
-  if(box&&showB){if(box.src==='1h'){const nb=[];for(const T of [1,-1]){const e=LAB.side[T];if(e)nb.push(e.SL,e.TP,e.entry,e.rung);}const near=v=>nb.some(x=>x!=null&&isFinite(x)&&Math.abs(x-v)<px*0.006);/* v38.2: ป้ายแกนขอบกรอบไม่ทับป้าย SL/TP */
+  if(box&&showB){if(box.src==='1h'){const nb=[];for(const e of b41Plans())nb.push(e.SL,e.TP,e.entry);const near=v=>nb.some(x=>x!=null&&isFinite(x)&&Math.abs(x-v)<px*0.006);/* v38.2: ป้ายแกนขอบกรอบไม่ทับป้าย SL/TP */
     for(const [v,t] of [[box.U,'ขอบบน'],[box.D,'ขอบล่าง']])lines.push(series.createPriceLine({price:v,color:'rgba(255,214,102,.55)',lineWidth:1,lineStyle:2,axisLabelVisible:!near(v),title:near(v)?'':t}));}
-    for(const T of [1,-1]){const e=LAB.side[T];if(e&&e.grid&&e.valid)pl(e.rung,T>0?'rgba(57,217,138,.75)':'rgba(255,95,86,.75)',T>0?'Limit ซื้อ':'Limit ขาย',1,1);}}
+}
   else{const lv=srLevels(d,px);if(lv.res[0])pl(lv.res[0],'rgba(255,95,86,.7)','ต้าน',0,1);if(lv.sup[0])pl(lv.sup[0],'rgba(57,217,138,.7)','รับ',0,1);}
   const mk=[];
   if(IND.wave){const z=zigzag(d,2),P=z.P.slice(1),wc=waveCount(z),LB=wc?wc.lab:{};
@@ -1584,7 +1587,7 @@ drawLines=function(){_drawLinesV31();try{if(!series)return;const b0=S.k[S.tf];if
       triUS.setData([{time:st.t+off,value:v(tr.up,st.t)},{time:en.t+off,value:v(tr.up,en.t)}]);triLS.setData([{time:st.t+off,value:v(tr.lo,st.t)},{time:en.t+off,value:v(tr.lo,en.t)}]);}
     else{triUS.setData([]);triLS.setData([]);}}catch(e){}
   mk.sort((a,b)=>a.time-b.time);series.setMarkers(mk);
-  if(p&&p.valid&&showB){if(!p.grid)pl(p.entry,'rgba(224,224,224,.6)','B เข้า',1);pl(p.SL,'rgba(255,95,86,.55)','B SL',1);pl(p.TP,'rgba(57,217,138,.55)','B TP',1);}
+  if(showB)for(const e of b41Plans()){const k=e.kind?e.kind.k:2,c=a=>k===1?`rgba(255,181,71,${a})`:`rgba(201,167,255,${a})`,t='ไม้'+k+(e.s>0?'▲':'▼');pl(e.entry,c(.95),t+' เข้า',1,1);pl(e.SL,c(.55),t+' SL',2,1);pl(e.TP,c(.55),t+' TP',2,1);}/* v38.7: เส้นทั้งไม้ 1 (ส้ม) และไม้ 2 (ม่วง) */
 }catch(e){console.log('v37 lines',e);}};
 
 /* v38.3: ไม้ก่อนหน้า — พลาดสัญญาณแล้วดูว่าเข้าตรงไหน ผ่านมานานไหม ยังตามทันไหม */
@@ -1609,25 +1612,56 @@ function b39Eval(sg,o){const m=o.d15||[],s=sg.T,px=o.px;let res=null,rt=null,bes
   if(!res&&s*(px-sg.SL)<=0)res='sl';if(!res&&s*(px-sg.TP)>=0)res='tp';
   const mv=s*(px-sg.entry),tpd=Math.abs(sg.TP-sg.entry),X=Math.max(150,Math.round(tpd*0.25/10)*10);
   return {res,rt,mv,tpd,X,prog:tpd?mv/tpd:0,catch:!res&&mv<=X};}
-function b39Render(o,EV){const el=$('b_prev');if(!el)return;const px=o.px,now=Date.now()/1000;
+function b39Render(o,EV){const el=$('b_prev');if(!el)return;const now=Date.now()/1000;
   const tf=t=>new Date(t*1000).toLocaleString('th-TH',{timeZone:TZM,weekday:'short',hour:'2-digit',minute:'2-digit'});
-  const ago=t=>{const d=Math.max(0,now-t),hh=Math.floor(d/3600),mm=Math.floor(d%3600/60);return (hh?hh+' ชม. ':'')+mm+' นาที ที่แล้ว';};
+  const ago=t=>{const d=Math.max(0,now-t),hh=Math.floor(d/3600),mm=Math.floor(d%3600/60);return (hh?hh+' ชม. ':'')+mm+' น. ที่แล้ว';};
   const live=b39Log(EV).filter(x=>now-x.t<5*864e2),rec=b39Recon(o).filter(r=>!live.some(l=>l.T===r.T&&Math.abs(l.entry-r.entry)<300&&Math.abs(l.t-r.t)<3*3600));
-  const L=live.concat(rec).filter(x=>now-x.t<3*864e2).sort((a,b)=>b.t-a.t).slice(0,4);
-  if(!L.length){el.innerHTML='<div class="lbl">ยังไม่มีสัญญาณในช่วง 3 วันล่าสุด</div>';return;}
-  el.innerHTML=L.map((sg,i)=>{const e0=EV[sg.T];if(sg.nosig){const Lg=sg.T>0,nx0=e0&&e0.vk!=='off'?(e0.vk==='go'?'เข้าได้ตอนนี้แถว ':e0.grid?'ตั้ง Limit ที่ ':'จุดเข้าถัดไปแถว ')+fmt(e0.entry):'รอขาใหม่';
-    return `<div class="pv ${i?'':'first'}"><div class="pvh"><b class="${Lg?'up':'down'}">${Lg?'▲ ขาขึ้น':'▼ ขาลง'}เริ่มจาก ${fmt(sg.from)}</b> <span class="ktag k${sg.k}">ไม้ ${sg.k}</span> <span class="lbl">${tf(sg.t)} · ${ago(sg.t)}</span></div><div class="pvv warn">ไม่มีจุดเข้าตามกฎ: แท่ง 15m ยืนยันตอน ${tf(sg.bt)} ราคาวิ่งไปแล้ว ${fmt(sg.ran)} (เกินที่รับได้) · ไม่ไล่ · ${nx0}</div></div>`;}
-    const v=b39Eval(sg,o),Lg=sg.T>0,e=EV[sg.T],nx=e&&e.vk!=='off'?`${e.vk==='go'?'เข้าได้ตอนนี้แถว':e.grid?'ตั้ง Limit ที่':'จุดเข้าถัดไปแถว'} ${fmt(e.entry)}`:'รอขาใหม่';
-    let vt,vc;
-    if(v.res==='tp'){vt=`จบแล้ว ✓ ถึง TP${v.rt?' '+tf(v.rt):''} · ไม่ต้องตาม · ${nx}`;vc='up';}
-    else if(v.res==='sl'){vt=`จบแล้ว ✕ โดน SL${v.rt?' '+tf(v.rt):''} · ไม่ต้องตาม · ${nx}`;vc='down';}
-    else if(v.catch){vt=v.mv<0?`ยังตามทัน · ราคาดีกว่าจุดเดิม ${fmt(-v.mv)} (ใช้ SL/TP เดิม)`:`ยังตามทัน · เข้าได้ถ้าราคาไม่เกิน ${fmt(sg.entry+sg.T*v.X)} (ใช้ SL/TP เดิม)`;vc='go';}
-    else{vt=`เลยมาแล้ว +${fmt(v.mv)} (${Math.round(v.prog*100)}% ของทางไป TP) · ไม่ไล่ · ${nx}`;vc='warn';}
-    return `<div class="pv ${i?'':'first'}"><div class="pvh"><b class="${Lg?'up':'down'}">${Lg?'▲ LONG':'▼ SHORT'}</b> <span class="ktag k${sg.k}">ไม้ ${sg.k}</span> <span class="lbl">${sg.src==='live'?'จอขึ้นสัญญาณจริง':'ย้อนคำนวณจากกราฟ'}</span></div>`+
-      `<div class="pvg"><div><span class="lbl">เข้า</span><b>${fmt(sg.entry)}</b></div><div><span class="lbl">เวลา (เมลเบิร์น)</span><b>${tf(sg.t)}</b><span class="lbl">${ago(sg.t)}</span></div>`+
-      `<div><span class="lbl">ราคาไปแล้ว (+ = ทางกำไร)</span><b class="${v.mv>=0?'up':'down'}">${v.mv>=0?'+':'−'}${fmt(Math.abs(v.mv))}</b></div><div><span class="lbl">SL / TP</span><b>${fmt(sg.SL)} / ${fmt(sg.TP)}</b></div></div>`+
-      `<div class="pvv ${vc}">${vt}</div></div>`;}).join('')+
-    `<div class="lbl" style="margin-top:8px">"ยังตามทัน" = ราคายังห่างจุดเข้าไม่เกิน ¼ ของทางไป TP · ย้อนคำนวณ = คิดจากแท่ง 15m ตามกฎไม้ 2 (ประมาณ) · จอขึ้นสัญญาณจริง = ตอนเปิดหน้านี้ไว้ (เก็บในเครื่องนี้)</div>`;}
+  const L=live.concat(rec).filter(x=>now-x.t<3*864e2).sort((a,b)=>b.t-a.t).slice(0,4);LAB.prevSig=L;
+  if(!L.length){el.innerHTML='<div class="lbl">ยังไม่มีสัญญาณในช่วง 3 วันล่าสุด</div>';b41Toast(null);return;}
+  const nx=T=>{const e=EV[T];return e&&e.vk!=='off'?(e.vk==='go'?'เข้าได้ตอนนี้แถว ':e.grid?'Limit ':'จุดถัดไป ')+fmt(e.entry):'รอขาใหม่';};
+  const rows=L.map(sg=>{const Lg=sg.T>0;let b,bc,det,v=null;
+    if(sg.nosig){b='ไม่ทันแล้ว';bc='late';det=`ยืนยันช้า ราคาวิ่งไปแล้ว ${fmt(sg.ran)} · ${nx(sg.T)}`;}
+    else{v=b39Eval(sg,o);if(v.res==='tp'){b='จบ ✓ TP';bc='tp';det=`ถึง TP ${v.rt?tf(v.rt):''} · ${nx(sg.T)}`;}
+      else if(v.res==='sl'){b='จบ ✕ SL';bc='sl';det=`โดน SL ${v.rt?tf(v.rt):''} · ${nx(sg.T)}`;}
+      else if(v.catch){b='ยังเข้าทัน';bc='ok';det=`เข้าได้ถ้าราคาไม่เกิน ${fmt(sg.entry+sg.T*v.X)} · ใช้ SL/TP เดิม`;}
+      else{b='ไม่ทันแล้ว';bc='late';det=`เลยมา ${Math.round(v.prog*100)}% ของทางไป TP · ไม่ไล่ · ${nx(sg.T)}`;}}
+    sg._b=b;sg._bc=bc;sg._det=det;
+    return `<div class="pv2"><span class="bdg ${bc}">${b}</span><b class="${Lg?'up':'down'}">${Lg?'▲ LONG':'▼ SHORT'}</b><span class="ktag k${sg.k}">ไม้ ${sg.k}</span>${sg.src==='live'?'<span class="lbl">จอขึ้นจริง</span>':''}`+
+      (sg.nosig?`<span>ขาเริ่ม <b>${fmt(sg.from)}</b></span>`:`<span>เข้า <b>${fmt(sg.entry)}</b></span><span>ตอนนี้ <b class="${v.mv>=0?'up':'down'}">${v.mv>=0?'+':'−'}${fmt(Math.abs(v.mv))}</b></span><span class="lbl">SL ${fmt(sg.SL)} · TP ${fmt(sg.TP)}</span>`)+
+      `<span class="lbl">${tf(sg.t)} · ${ago(sg.t)}</span><div class="pvd ${bc}">${det}</div></div>`;});
+  el.innerHTML=rows.join('')+`<div class="lbl" style="margin-top:6px">ยังเข้าทัน = ราคาห่างจุดเข้าไม่เกิน ¼ ของทางไป TP · แถวที่ไม่มีคำว่า "จอขึ้นจริง" คิดย้อนจากแท่ง 15m (ประมาณ)</div>`;
+  b41Toast(L.find(x=>now-x.t<4*3600&&(x._bc==='ok'||x._bc==='late'))||null);}
+function b41Toast(sg){let t=$('b_toast');if(!t){t=document.createElement('div');t.id='b_toast';document.body.appendChild(t);}
+  let dis={};try{dis=JSON.parse(sessionStorage.getItem('b41dis')||'{}');}catch(e){}
+  const id=sg?sg.key+':'+sg._bc:'';if(!sg||dis[id]){t.style.display='none';return;}
+  t.className=sg._bc;t.style.display='';
+  t.innerHTML=`<button aria-label="ปิด">×</button><b>${sg._bc==='ok'?'✓ ยังเข้าทัน':'✕ ไม่ทันแล้ว'}</b> <span class="ktag k${sg.k}">ไม้ ${sg.k}</span> ${sg.T>0?'▲ LONG':'▼ SHORT'}${sg.nosig?'':' เข้า '+fmt(sg.entry)}<div>${sg._det}</div>`;
+  t.querySelector('button').onclick=()=>{dis[id]=1;try{sessionStorage.setItem('b41dis',JSON.stringify(dis));}catch(e){}t.style.display='none';};}
+/* v38.7: แผนทั้งหมดที่ยังเล่นได้ (ไม้ 1 + ไม้ 2 ทั้งสองฝั่ง) สำหรับวาดเส้นบนกราฟ */
+function b41Plans(){const al=LAB.alt||{},sd=LAB.side||{},out=[],seen={};for(const e of [sd[1],sd[-1],al[1],al[-1]]){if(!e||!e.valid||!['go','wait','no'].includes(e.vk)||!isFinite(e.entry))continue;const k=(e.kind?e.kind.k:2)+':'+e.s;if(seen[k])continue;seen[k]=1;out.push(e);}return out;}
+/* v38.7: จดไม้อัตโนมัติจาก Binance (คีย์อ่านอย่างเดียวที่ Mark ใส่เองในเครื่อง · ไม่บันทึกคีย์) + แยก A/B และไม้ 1/2 */
+async function syncPnl(auto){const btn=$('j_sync');if(btn&&!auto)btn.textContent='กำลังดึง…';try{
+    const from=new Date((A.from||'2026-11-24')+'T00:00:00').getTime();let tr=[];
+    for(let s=from;s<Date.now();s+=7*864e5){const e=Math.min(s+7*864e5-1,Date.now());const part=await signed('/fapi/v1/userTrades','symbol=BTCUSDT&startTime='+s+'&endTime='+e+'&limit=1000');tr=tr.concat(part);}
+    tr.sort((a,b)=>a.time-b.time||a.id-b.id);
+    const fund=await signed('/fapi/v1/income','incomeType=FUNDING_FEE&symbol=BTCUSDT&startTime='+from+'&limit=1000').catch(()=>[]);
+    const trips=[];let cur=null,posQ=0;
+    for(const t of tr){const q=+t.qty*(t.side==='BUY'?1:-1);
+      if(!cur)cur={t0:t.time,dir:Math.sign(q),inQ:0,inV:0,outQ:0,outV:0,pnl:0};
+      if(Math.sign(q)===cur.dir){cur.inQ+=Math.abs(q);cur.inV+=Math.abs(q)*(+t.price);}else{cur.outQ+=Math.abs(q);cur.outV+=Math.abs(q)*(+t.price);}
+      cur.pnl+=(+t.realizedPnl)-(t.commissionAsset==='USDT'?(+t.commission):0);posQ=+(posQ+q).toFixed(6);
+      if(Math.abs(posQ)<1e-9){cur.t1=t.time;trips.push(cur);cur=null;posQ=0;}}
+    let sigs=[];try{sigs=JSON.parse(localStorage.getItem(B39K)||'[]')||[];}catch(e){}sigs=sigs.concat(LAB.prevSig||[]).filter(x=>!x.nosig);
+    let added=0;for(const g of trips){const id='bn'+g.t0;if(JR.some(x=>x.id===id))continue;
+      const f=fund.filter(x=>x.time>=g.t0&&x.time<=g.t1).reduce((a,x)=>a+(+x.income),0),ein=g.inV/g.inQ,hrs=(g.t1-g.t0)/36e5;
+      const m=sigs.filter(x=>x.T===g.dir&&Math.abs(x.t-g.t0/1000)<3*3600&&Math.abs(x.entry-ein)<600).sort((a,b)=>Math.abs(a.t-g.t0/1000)-Math.abs(b.t-g.t0/1000))[0];
+      const sys=m?'LAB':hrs>=24?'SMA':'LAB',k=m?m.k:null;
+      JR.push({id,auto:1,sys,k,d:new Date(g.t1).toLocaleDateString('en-CA'),s:g.dir>0?'Long':'Short',e:ein.toFixed(1),x:(g.outV/g.outQ).toFixed(1),p:(g.pnl+f).toFixed(2),r:'ใช่',
+        m:'จดอัตโนมัติ'+(m?` · ตรงสัญญาณไม้ ${m.k}`:sys==='SMA'?' · ถือเกิน 1 วัน = A':' · ระยะสั้น (ไม่ตรงสัญญาณไหน)')+` · ${Math.max(1,Math.round(hrs*60))} นาที`});added++;}
+    JR.sort((a,b)=>(a.d||'').localeCompare(b.d||''));if(added){saveAll();renderAll();}
+    if(btn)btn.textContent=added?'จดเพิ่ม '+added+' ไม้อัตโนมัติ ✓':'จดอัตโนมัติทุก 5 นาที · ล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){if(btn)btn.textContent='ดึงไม่ได้: '+e.message;}}
+setInterval(()=>{try{if(API.ok&&(!API._ls||Date.now()-API._ls>5*60e3)){API._ls=Date.now();syncPnl(true);}}catch(e){}},20000);
 
 /* v38.6: ฝั่งเดียวกันมีทั้งไม้ 1 และไม้ 2 → โชว์แผนที่พร้อมกว่า + บอกอีกแผน · เข้าแค่ไม้เดียว */
 function b40Alt(a){if(!a)return '';const st={go:'เข้าได้',wait:'รอ',late:'ไม่ทัน',no:'ยังไม่เข้า',off:'ไม่เล่น'}[a.vk]||'';

@@ -26,9 +26,10 @@ let changed = false;
 const now = Date.now();
 for (const k in st.fired) if (now - st.fired[k] > 10 * 864e5) { delete st.fired[k]; changed = true; }
 
-async function push(title, message, priority = 3, tags = []) {
-  if (DRY) { console.log('\n[DRY ntfy]', title, '\n' + message); return; }
+async function push(title, message, priority = 3, tags = [], actions = null) {
+  if (DRY) { console.log('\n[DRY ntfy]', title, '\n' + message + (actions ? '\n[buttons] ' + actions.map(a => a.label + ' → ' + a.body).join(' | ') : '')); return; }
   const body = { topic: TOPIC, title, message, priority, tags };
+  if (actions) body.actions = actions;
   if (DASH) body.click = DASH;
   for (let i = 0; i < 3; i++) {
     try {
@@ -131,10 +132,42 @@ console.log(JSON.stringify({ src: SRC, px: R.px, fav: R.fav, box: R.box, fc: R.f
 const srcLine = SRC === 'spot' ? '⚠ ใช้ราคา Spot (เซิร์ฟเวอร์ดึง Futures ไม่ได้) ตัวเลขอาจต่างจากแดชบอร์ด ~$10–50 เช็กแดชบอร์ดก่อนเข้า' : '';
 const vkTxt = { go: 'เข้าได้', wait: 'รอ/ตั้งรอได้', late: 'ไม่ทันแล้ว', no: 'ยังไม่เข้า', off: 'ไม่เล่น' };
 
+// ---------- B day rule from one-tap ✅/❌ buttons (logged to ntfy topic <TOPIC>-log, no keys) ----------
+const LOG = TOPIC + '-log';
+const dayOf = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: TZ });
+const today = dayOf(now);
+let dayRes = {};                       // tradeKey -> 'win' | 'loss' (last tap wins)
+async function readLog() {
+  if (MOCK || !TOPIC) return;
+  try {
+    const r = await fetch('https://ntfy.sh/' + LOG + '/json?poll=1&since=24h');
+    const txt = await r.text();
+    for (const line of txt.split('\n')) {
+      if (!line.trim()) continue;
+      let m; try { m = JSON.parse(line); } catch (_) { continue; }
+      if (m.event !== 'message' || dayOf(m.time * 1000) !== today) continue;
+      const [res, k] = String(m.message || '').trim().split(/\s+/);
+      if (res === 'win' || res === 'loss') dayRes[k || ('x' + m.id)] = res;
+    }
+  } catch (e) { console.log('log read failed', String(e)); }
+}
+await readLog();
+if (process.env.TEST_LOG) for (const [i, x] of process.env.TEST_LOG.split(',').entries()) dayRes['t' + i] = x;
+const nLoss = Object.values(dayRes).filter(x => x === 'loss').length, nTrades = Object.keys(dayRes).length;
+const bStop = nLoss >= 2 || nTrades >= 3;
+console.log('B today', { nTrades, nLoss, bStop });
+if (bStop && !st.fired['stop:' + today]) {
+  await push('🛑 หยุด B วันนี้', (nLoss >= 2 ? 'แพ้ครบ ' + nLoss + ' ไม้แล้ว' : 'เทรดครบ ' + nTrades + ' ไม้แล้ว') + ' (ตามกฎ)\nบอทจะไม่เตือน B จนถึงพรุ่งนี้ · SMA ยังเตือนตามปกติ', 4, ['octagonal_sign']);
+  st.fired['stop:' + today] = now; changed = true;
+}
+const tapActions = key => [
+  { action: 'http', label: '✅ ชนะ', url: 'https://ntfy.sh/' + LOG, method: 'POST', body: 'win ' + key, clear: false },
+  { action: 'http', label: '❌ แพ้', url: 'https://ntfy.sh/' + LOG, method: 'POST', body: 'loss ' + key, clear: false }];
+
 // ---------- Track B: new "go" signals ----------
 for (const T of [1, -1]) {
   const e = R.side[T];
-  if (!e || e.vk !== 'go') continue;
+  if (!e || e.vk !== 'go' || bStop) continue;
   const key = 'bgo:' + e.key;
   if (st.fired[key]) continue;
   const L = T > 0, other = R.side[-T];
@@ -146,10 +179,11 @@ for (const T of [1, -1]) {
     'ราคาตอนนี้ ' + fmt(R.px) + ' · ' + melTime(now) + ' (เมลเบิร์น)',
     e.eta ? '⏱ ' + strip(e.eta) : '',
     other ? 'อีกฝั่ง: ' + vkTxt[other.vk] : '',
-    'ไม่ทันถ้าราคาวิ่งเลยไปแล้ว · เช็กกฎวันนี้ (แพ้ 2 ไม้/วัน หยุด, สูงสุด 3 ไม้)',
+    'ไม่ทันถ้าราคาวิ่งเลยไปแล้ว',
+    'วันนี้บันทึกแล้ว ' + nTrades + '/3 ไม้ · แพ้ ' + nLoss + '/2 · ปิดไม้แล้วกดปุ่ม ✅/❌ ด้านล่าง',
     'B ยังไม่ผ่าน backtest · Mark กดเอง ตั้ง SL พร้อมเปิด',
     srcLine];
-  await push(title, lines.filter(Boolean).join('\n'), 5, [L ? 'green_circle' : 'red_circle']);
+  await push(title, lines.filter(Boolean).join('\n'), 5, [L ? 'green_circle' : 'red_circle'], tapActions(e.key));
   st.fired[key] = now; changed = true;
 }
 
@@ -171,6 +205,7 @@ if (FORCE || (hourMel >= 8 && hourMel < 11 && st.daily !== day)) {
     R.fc && R.fc.target ? 'ขาถัดไป: ' + (R.fc.dir > 0 ? '▲ ขึ้น' : '▼ ลง') + 'ไปแถว ' + fmt(R.fc.target) : '',
     sd(1), sd(-1),
     'A (SMA): ' + strip(R.smTitle),
+    'B วันนี้: ' + nTrades + '/3 ไม้ · แพ้ ' + nLoss + '/2' + (bStop ? ' · หยุดแล้ว' : ''),
     srcLine || 'ข้อมูล Binance Futures',
     'บอทเช็กทุก ~30 นาที (GitHub อาจช้ากว่านี้) เตือนเฉพาะสัญญาณใหม่'];
   await push(FORCE ? '✅ ทดสอบแจ้งเตือน BTC' : '☀ สรุปเช้า BTC', msg.filter(Boolean).join('\n'), 2, ['spiral_notepad']);

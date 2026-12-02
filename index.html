@@ -231,6 +231,7 @@ details.oldsr{border:1px dashed var(--line);padding:10px 14px;margin-top:6px}det
 .pvg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0;font-variant-numeric:tabular-nums}.pvg>div{display:flex;flex-direction:column;min-width:0}.pvg b{font-weight:600}
 .pvv{font-size:13px;padding:5px 8px;border-left:3px solid var(--line);background:#0c0c0c}.pvv.go{border-color:var(--long);color:var(--long)}.pvv.warn{border-color:#FFB547;color:#FFB547}.pvv.up{border-color:var(--long)}.pvv.down{border-color:var(--short)}
 @media(max-width:760px){.pvg{grid-template-columns:1fr 1fr}}
+.altn{margin-top:8px;font-size:12px;color:var(--ink2);border-top:1px dotted var(--line);padding-top:6px}
 @media(max-width:760px){.labtf{grid-template-columns:1fr!important}.b37g{grid-template-columns:1fr}.grs{grid-template-columns:1fr}}
 </style>
 </head>
@@ -291,7 +292,6 @@ details.oldsr{border:1px dashed var(--line);padding:10px 14px;margin-top:6px}det
       <div class="dirIcon none" id="b_icon">–</div>
       <div style="min-width:0"><div class="lbl" id="b_kicker">กำลังโหลด…</div><div class="hTitle" id="b_title">กำลังคำนวณ…</div><div class="chips" id="b_chips"></div></div>
     </div>
-    <div class="btnote">⚠ Backtest ระบบ B แบบกลไก (2 ธ.ค.): 500 ไม้ ชนะ 27% · เฉลี่ย <b class="down">−$0.53 ต่อไม้</b> หลังค่าเทรด · ไม้ทางเดียวกับเทรนด์ (ไม้ 1) ดีกว่าเล็กน้อยแต่ยังติดลบ · ตัวกรอง RSI / EMA / MACD ทุก TF ไม่ช่วย → ใช้ส่วนนี้เป็น<b>ตัวช่วยอ่านกราฟ</b> ไม่ใช่สัญญาณที่พิสูจน์แล้ว · ถ้าเลือกได้ให้เลือก<b>ไม้ 1</b>ก่อน</div>
     <div class="labtf" id="b_tf"></div>
     <div class="cond" id="b_cond"></div>
   </section>
@@ -322,7 +322,8 @@ details.oldsr{border:1px dashed var(--line);padding:10px 14px;margin-top:6px}det
     <div class="smrev" id="b_rev"></div>
     <details style="margin-top:12px"><summary>กฎของระบบ B (กดเพื่อดู)</summary><ol class="rules" style="margin-top:8px">
       <li><b>ดูภาพใหญ่ก่อน:</b> 4H มีทิศ = เล่นตามขา · 4H ออกข้าง = เล่นกรอบ</li>
-      <li><b>ไม้ 2 แบบ:</b> <b>ไม้ 1</b> = ทางเดียวกับเทรนด์รายวัน (ถือได้ถึงเป้าเต็ม) · <b>ไม้ 2</b> = เข้าตามขา wave ที่เพิ่งเริ่ม เช่น 5→A ลง, A→B ขึ้น (กำไรสั้น 500–1,000 · SL หลังจุดเริ่มขา · ขาวิ่งไปเกิน ~600 แล้ว = ไม่ไล่)</li>
+      <li><b>ไม้ 2 แบบ:</b> <b>ไม้ 1</b> = ทางเดียวกับเทรนด์รายวัน (ถือได้ถึงเป้าเต็ม) · <b>ไม้ 2</b> = เข้าตามขา wave ที่เพิ่งเริ่ม <b>ทั้งขาขึ้นและขาลง</b> เช่น 5→A ลง, A→B ขึ้น (กำไรสั้น 500–1,000 · SL หลังจุดเริ่มขา · ขาวิ่งไปเกิน ~600 แล้ว = ไม่ไล่)</li>
+      <li><b>ไม่ซ้อนไม้:</b> ถ้าไม้ 1 กับไม้ 2 ชี้ฝั่งเดียวกัน เข้าแค่ไม้เดียว (หน้าจอเลือกแผนที่พร้อมกว่าให้) · TP ไม้ 2 ไม่เกินจุดเข้าไม้ 1 ฝั่งตรงข้าม</li>
       <li><b>เล่นกรอบ (แนว grid):</b> ตั้ง Limit ซื้อใกล้ขอบล่าง ขายใกล้ขอบบน · กลางกรอบไม่เข้า · SL นอกขอบ · เป้าต่อขา 500–1,000 ดอลลาร์ (ระบบขยายเป้าให้คุ้มเสียเอง) · กรอบแตก = ยกเลิก Limit ที่ค้าง</li>
       <li><b>ตามเทรนด์:</b> รอขาพัก แล้วเข้าเมื่อแท่ง 15m/30m ปิดทะลุกลับทางเทรนด์ · SL ปลายขาพัก · เป้าเร็ว 500–1,000 · ถ้าเทรนด์ชัด ถือถึงเป้าเต็ม</li>
       <li><b>คุ้มเสีย:</b> ถ้าถูกต้องได้ ≥ 1.5 เท่าของที่เสีย (หักค่าเทรดแล้ว)</li>
@@ -1405,21 +1406,22 @@ function b38Eta(e,o){if(!e)return '';if(e.vk==='off')return '–';if(e.vk==='no'
   const n15=Math.ceil(now/900)*900;
   return `ราว ${lo}–${hi} ชม. (${tf(now+lo*3600)} – ${tf(now+hi*3600)})${e.grid?'':' · เช็กทุกแท่ง 15m ปิด ถัดไป '+tf(n15).split(' ').pop()}`;}
 /* v38: ไม้ 2 = เข้าตามขา wave ทิศ T (เช่น 5→A ลง, A→B ขึ้น) เอากำไรสั้น */
-function waveLegEval(o,T,lim,box){const z=o.z,P=z.P,s=T,L=T>0,px=o.px,cap=acct().work||0,at1=z.atr,last=P[P.length-1],len=Math.abs(z.ext.p-last.p);
+function waveLegEval(o,T,lim,box,k1){const z=o.z,P=z.P,s=T,L=T>0,px=o.px,cap=acct().work||0,at1=z.atr,last=P[P.length-1],len=Math.abs(z.ext.p-last.p);
   const b15=L?o.b15.up:o.b15.dn,b30=L?o.b30.up:o.b30.dn,bos=!!(b15.recent||b30.recent),young=Math.max(600,0.8*at1);
   const legs=P.slice(-7).map((q,k,a)=>k?Math.abs(q.p-a[k-1].p):null).filter(x=>x),avg=legs.length?legs.reduce((x,y)=>x+y,0)/legs.length:1000,step=Math.min(B37.stepMax,Math.max(B37.stepMin,Math.round(avg*0.5/50)*50));
   let start,entry,status,ran,late=false;
   if(z.dir===T){start=last.p;ran=s*(px-start);if(ran<=young){status='now';entry=px;}else{late=true;status='wait';entry=z.ext.p-s*len*0.5;start=z.ext.p-s*len*0.786;}}
   else{start=z.ext.p;ran=s*(px-start);if(bos&&ran<=young){status='now';entry=px;}else{status='wait';entry=b15.lvl!=null&&s*(b15.lvl-px)>0?b15.lvl:px+s*0.3*at1;}}
   const SL=start-s*0.2*at1,risk=Math.abs(entry-SL),cost=b37Cost(entry),need=entry+s*(1.5*risk+cost),tp1=entry+s*step,cap2a=entry+s*Math.max(1500,step);
-  let cap2=cap2a;const bx=box?(T>0?box.U:box.D)-s*0.05*box.W:null,boxCap=bx!=null&&s*(bx-entry)>0&&s*(cap2a-bx)>0;if(boxCap)cap2=bx;/* v38.2: ออกข้าง = TP ไม่เกินขอบกรอบ */
+  let cap2=cap2a;const cands=[];if(box)cands.push([(T>0?box.U:box.D)-s*0.1*box.W,'ขอบกรอบ']);if(k1&&k1.s===-s&&isFinite(k1.entry))cands.push([k1.entry,'จุดเข้าไม้ 1 ฝั่งตรงข้าม']);
+  const cc=cands.filter(c=>s*(c[0]-entry)>0&&s*(cap2a-c[0])>0).sort((a,b)=>s*(a[0]-b[0]))[0],bx=cc?cc[0]:null,boxCap=!!cc;if(boxCap)cap2=bx;/* v38.5: TP ไม้ 2 ไม่เกินขอบกรอบ/จุดเข้าไม้ 1 ฝั่งตรงข้าม (กันสองไม้ชนกัน) *//* v38.2: ออกข้าง = TP ไม่เกินขอบกรอบ */
   let TP=s*(need-tp1)>0?need:tp1;const fits=s*(cap2-TP)>=0;if(!fits)TP=cap2;
   const rew=s*(TP-entry),netR=risk>0?(rew-cost)/risk:0,inTime=fits&&netR>=1.5,valid=s*(entry-SL)>0&&s*(px-SL)>0;
-  const sz=b37Size(cap,risk,entry),qty=sz.qty,slPct=risk/entry*100,lev=bLev(T,qty||0.001,entry,slPct),liq=smLiq(T,qty||0.001,entry,lev),liqPct=Math.abs(liq-entry)/entry*100,kd=b37Kind(o,T);
+  const sz=b37Size(cap,risk,entry),qty=sz.qty,slPct=risk/entry*100,lev=bLev(T,qty||0.001,entry,slPct),liq=smLiq(T,qty||0.001,entry,lev),liqPct=Math.abs(liq-entry)/entry*100,kd={k:2,t:'ไม้ 2 · ตามขา wave (กำไรสั้น)',c:'k2'};
   const lg=L?'ขาขึ้น':'ขาลง',checks=[[kd.t+' · '+lg,true,''],
     late?[`${lg}นี้วิ่งไปแล้ว ${fmt(Math.abs(z.ext.p-last.p))} ไม่ไล่ · รอขาพักจบแล้วเข้าขาถัดไปแถว ${fmt(entry)}`,false,'ไม่ทัน']:
     status==='now'?[`${lg}เพิ่งเริ่ม (วิ่งมา ${fmt(Math.max(0,ran))} · ยังไม่เกิน ~${fmt(young)})`,true,'']:[`รอ${lg}เริ่ม: แท่ง 15m/30m ปิด${L?'เหนือ':'ใต้'} ${fmt(entry)}`,null,''],
-    [`คุ้มเสีย: ได้ ${netR.toFixed(1)} เท่าของที่เสีย (ต้อง ≥ 1.5)`,inTime,fits?'ไม่คุ้มเสีย':boxCap?'เป้าติดขอบกรอบ '+fmt(bx)+' ได้ไม่ถึง 1.5 เท่า':'SL ไกลเกินสำหรับไม้สั้น'],
+    [`คุ้มเสีย: ได้ ${netR.toFixed(1)} เท่าของที่เสีย (ต้อง ≥ 1.5)`,inTime,fits?'ไม่คุ้มเสีย':boxCap?'เป้าติด'+cc[1]+' '+fmt(bx)+' ได้ไม่ถึง 1.5 เท่า':'SL ไกลเกินสำหรับไม้สั้น'],
     [`ไม้ ${qty.toFixed(3)} BTC (ตายตัว) · ถ้าโดน SL เสีย ${sz.minRisk==null?'–':sz.minRisk.toFixed(1)}% ของทุน`,true,''],
     [`วันนี้ยังไม่ชนเบรก (3 ไม้ / ${lim.rule})`,!lim.stop,lim.why]];
   const hard=checks.filter(c=>c[1]===false&&c!==checks[1]);let vk,vt;
@@ -1503,7 +1505,7 @@ function b37SizeTable(o,ref){const cap=acct().work||0,e=o.px,sl=ref&&ref.risk?re
     `<div class="lbl" style="margin-top:6px">หักค่าเทรด Limit แล้ว · "เสี่ยง %" = ถ้าโดน SL เสียกี่ % ของทุน · ไม้ของ Mark = <b>0.005 BTC ตายตัว</b> · ถ้าโดน SL ที่ระยะนี้ เสีย <b class="down">~$${(qf*(sl+c)).toFixed(2)} = ${rf==null?'–':rf.toFixed(1)}% ของทุน</b> · โดน SL 1 ไม้ อาจชนเบรก −2% ของวันทันที (หยุดวันนั้น) · ถ้าจะให้เสี่ยงแค่ 1% ที่ไม้นี้ ต้องมีทุนราว <b>${fmt(qf*(sl+c)*100,0)} USDT</b></div></div>`;}
 function b37Render(o,lim,EV,FAV,box,fc){const el=$('bPlan');if(!el)return;const st=bStats(o),pU=st&&st.pUp!=null?st.pUp:null;
   let mid;
-  if(box){const r=(T)=>{const e=EV[T],L=T>0;if(!e)return '';if(!e.grid)return `<div class="gr ${L?'long':'short'} ${T===FAV?'fav':'dimc'}"><div class="bp-h"><b class="${L?'up':'down'}">${L?'▲':'▼'} <span class="ktag k2">ไม้ 2</span> ตามขา wave</b><span class="lbl">${e.vk==='go'?'เข้าได้':e.vk==='wait'?'รอขาเริ่ม':e.vk==='late'?'ไม่ทัน':'ยังไม่เข้า'}</span></div><div class="tkrow"><span>เข้า</span><b>${fmt(e.entry)}</b></div><div class="tkrow"><span>TP (+${fmt(Math.abs(e.TP-e.entry))})</span><b class="up">${fmt(e.TP)}</b></div><div class="tkrow"><span>SL (หลังจุดเริ่มขา)</span><b class="down">${fmt(e.SL)}</b></div><div class="tkrow"><span>คุ้มเสียไหม</span><b class="${e.inTime?'up':'warn'}">ได้ ${e.netR.toFixed(1)} เท่าของที่เสีย</b></div></div>`;return `<div class="gr ${L?'long':'short'} ${T===FAV?'fav':'dimc'}"><div class="bp-h"><b class="${L?'up':'down'}">${L?'▲':'▼'} <span class="ktag k${e.kind?e.kind.k:1}">ไม้ ${e.kind?e.kind.k:1}</span> ${L?'ซื้อใกล้ขอบล่าง':'ขายใกล้ขอบบน'}</b><span class="lbl">${e.vk==='go'?'เข้าได้':e.vk==='wait'?'ตั้งรอได้':e.vk==='off'?'ไม่เล่น':'ยังไม่เข้า'}</span></div>`+
+  if(box){const r=(T)=>{const e=EV[T],L=T>0;if(!e)return '';const h=r0(T);return h?h.slice(0,-6)+b40Alt((LAB.alt||{})[T])+'</div>':'';};const r0=(T)=>{const e=EV[T],L=T>0;if(!e)return '';if(!e.grid)return `<div class="gr ${L?'long':'short'} ${T===FAV?'fav':'dimc'}"><div class="bp-h"><b class="${L?'up':'down'}">${L?'▲':'▼'} <span class="ktag k2">ไม้ 2</span> ตามขา wave</b><span class="lbl">${e.vk==='go'?'เข้าได้':e.vk==='wait'?'รอขาเริ่ม':e.vk==='late'?'ไม่ทัน':'ยังไม่เข้า'}</span></div><div class="tkrow"><span>เข้า</span><b>${fmt(e.entry)}</b></div><div class="tkrow"><span>TP (+${fmt(Math.abs(e.TP-e.entry))})</span><b class="up">${fmt(e.TP)}</b></div><div class="tkrow"><span>SL (หลังจุดเริ่มขา)</span><b class="down">${fmt(e.SL)}</b></div><div class="tkrow"><span>คุ้มเสียไหม</span><b class="${e.inTime?'up':'warn'}">ได้ ${e.netR.toFixed(1)} เท่าของที่เสีย</b></div></div>`;return `<div class="gr ${L?'long':'short'} ${T===FAV?'fav':'dimc'}"><div class="bp-h"><b class="${L?'up':'down'}">${L?'▲':'▼'} <span class="ktag k${e.kind?e.kind.k:1}">ไม้ ${e.kind?e.kind.k:1}</span> ${L?'ซื้อใกล้ขอบล่าง':'ขายใกล้ขอบบน'}</b><span class="lbl">${e.vk==='go'?'เข้าได้':e.vk==='wait'?'ตั้งรอได้':e.vk==='off'?'ไม่เล่น':'ยังไม่เข้า'}</span></div>`+
       `<div class="tkrow"><span>ตั้ง Limit ${L?'Buy':'Sell'}</span><b>${fmt(e.rung)}</b></div><div class="tkrow"><span>TP (+${fmt(Math.abs(e.TP-e.entry))})</span><b class="up">${fmt(e.TP)}</b></div><div class="tkrow"><span>SL (นอกขอบ)</span><b class="down">${fmt(e.SL)}</b></div>`+
       `<div class="tkrow"><span>คุ้มเสียไหม</span><b class="${e.inTime?'up':'warn'}">ได้ ${e.netR.toFixed(1)} เท่าของที่เสีย</b></div></div>`;};
     mid=`<div class="bp-k">แผนเล่นกรอบ (แนว grid) · ${box.kind}</div><div class="lbl" style="margin:2px 0 8px">ซื้อใกล้ขอบล่าง ขายใกล้ขอบบน · <b>กลางกรอบไม่เข้า</b> · เป้าต่อขา ${fmt(b37Step(box.W))} ดอลลาร์ (ปรับให้คุ้มเสียอัตโนมัติ) · ถ้ากรอบแตกให้ยกเลิก Limit ที่ค้าง${box.apex?' · <span class="warn">สามเหลี่ยม 4H บีบใกล้จุดยอด อาจแตกแรง ใช้ไม้เล็กสุด</span>':''}</div><div class="grs">${r(1)}${r(-1)}</div>`;}
@@ -1514,7 +1516,11 @@ function labRender(){try{if(!$('bHero'))return;const o=labBase(),lim=labLimits()
   window.LABLIM=`วันนี้ <b>${lim.n}</b> / ${lim.mx} ไม้ · <span class="${lim.pct<0?'down':''}">${lim.pct>=0?'+':''}${lim.pct.toFixed(2)}%</span>${lim.stop?' · <span class="down">หยุดวันนี้</span>':''}`;
   if(!o){$('b_title').textContent='กำลังโหลดกราฟ 4H / 1H / 30m / 15m…';return;}
   const box=boxDetect(o),EV={};LAB.box=box;
-  for(const T of [1,-1])EV[T]=T!==o.dirD?waveLegEval(o,T,lim,box):box?gridEval(o,T,lim,box):trendEval(o,T,lim);/* v38.1: ไม้ 2 ตามขา wave เสมอ (ทั้งตอนมีเทรนด์และออกข้าง) */
+  const E1=o.dirD?(box?gridEval(o,o.dirD,lim,box):trendEval(o,o.dirD,lim)):null,ALT={};LAB.alt=ALT;/* v38.6 (Mark 2 ธ.ค.): ไม้ 2 เล่นทุกขา wave ทั้งขึ้นและลง · ไม้ 1 ตามเทรนด์รายวัน */
+  const vr=e=>e?({go:0,wait:1,late:2,no:3,off:5}[e.vk]??4):9;
+  for(const T of [1,-1]){const w=waveLegEval(o,T,lim,box,E1&&E1.s===-T?E1:null);
+    if(T!==o.dirD||!E1){EV[T]=w;continue;}
+    const pick=vr(w)<vr(E1)?w:E1;EV[T]=pick;ALT[T]=pick===w?E1:w;}/* ฝั่งเดียวกันมี 2 แผน → เลือกอันที่พร้อมกว่า · เข้าแค่ไม้เดียว ไม่ซ้อน 0.01 BTC *//* v38.1: ไม้ 2 ตามขา wave เสมอ (ทั้งตอนมีเทรนด์และออกข้าง) */
   const fc=b37Forecast(o,box),st=bStats(o),pU=st&&st.pUp!=null?st.pUp:null;
   const rk=T=>{const e=EV[T];if(!e)return 9;return ({go:0,wait:1,late:2,no:3,off:5})[e.vk]+(T===o.dirD?0:0.5);},FAV=box&&!(EV[1]&&EV[1].vk==='go')&&!(EV[-1]&&EV[-1].vk==='go')?(fc.dir||1):(rk(1)<=rk(-1)?1:-1);LAB.fav=FAV;LAB.side=EV;LAB.plan=EV[FAV]||null;LAB.fc=fc;
   /* 1) ภาพใหญ่ */
@@ -1530,7 +1536,7 @@ function labRender(){try{if(!$('bHero'))return;const o=labBase(),lim=labLimits()
     if(!e){out.push(`<div class="cbox ${L?'long':'short'} dimc"><h4><b class="${L?'up':'down'}">${L?'▲ LONG':'▼ SHORT'}</b></h4><div class="lbl">ข้อมูลยังไม่พอ</div></div>`);continue;}
     const off=false;
     out.push(`<div class="cbox ${L?'long':'short'} ${e.vk==='go'?'go':''} ${T===FAV?'fav':'dimc'} st-${e.vk}"><h4><b class="${L?'up':'down'}">${L?'▲ LONG':'▼ SHORT'} <span class="ktag ${e.kind?e.kind.c:''}">${e.kind?'ไม้ '+e.kind.k:''}</span></b><span>ผ่าน ${e.checks.filter(c=>c[1]).length}/${e.checks.length}</span></h4>`+
-      (off?`<div class="lbl">สวน/ไม่มีเทรนด์ 4H · ไม่เล่นฝั่งนี้</div>`:e.checks.map(c=>rr(c[1],c[0])).join(''))+`<div class="cverdict ${e.vk==='go'?(L?'up':'down'):'warn'}">${e.vt}</div><div class="eta">⏱ ${b38Eta(e,o)}</div></div>`);
+      (off?`<div class="lbl">สวน/ไม่มีเทรนด์ 4H · ไม่เล่นฝั่งนี้</div>`:e.checks.map(c=>rr(c[1],c[0])).join(''))+`<div class="cverdict ${e.vk==='go'?(L?'up':'down'):'warn'}">${e.vt}</div><div class="eta">⏱ ${b38Eta(e,o)}</div>${b40Alt(ALT[T])}</div>`);
     if(e.vk==='go')notifyOnce('bgo:'+e.key,(L?'▲ B LONG':'▼ B SHORT')+(e.grid?' (เล่นกรอบ)':'')+' (ยังไม่ผ่าน backtest)','เข้า ~'+fmt(e.entry)+' · SL '+fmt(e.SL)+' · TP '+fmt(e.TP)+' · '+e.qty.toFixed(3)+' BTC');
     const cp=v=>`<button class="copy" data-v="${v}">คัดลอก</button>`,row=(k,v)=>`<div class="tkrow"><span>${k}</span><b>${v}</b></div>`,on=e.vk==='go',q=e.qty>=0.001;
     tks.push(`<div class="tk ${L?'long':'short'} ${on?'go':T===FAV?'fav':'dim'}"><div class="tkHead"><div class="dirIcon ${L?'long':'short'}">${L?'▲':'▼'}</div><div><b class="${L?'up':'down'}">${L?'LONG · Buy':'SHORT · Sell'}</b> <span class="ktag ${e.kind?e.kind.c:''}">${e.kind?e.kind.t:''}</span><div class="lbl">${on?'ครบ · Mark กดเอง ตั้ง SL พร้อมเปิด':e.vt}</div></div></div>`+(e.vk==='off'?'</div>':'')+(e.vk==='off'?'':
@@ -1592,10 +1598,10 @@ function b39Recon(o){const z=o.z,h=o.h,m=o.d15||[],at=z.atr||300,young=Math.max(
   const legs=z.P.slice(-7).map((q,k,a)=>k?Math.abs(q.p-a[k-1].p):null).filter(x=>x),avg=legs.length?legs.reduce((x,y)=>x+y,0)/legs.length:1000,step=Math.min(B37.stepMax,Math.max(B37.stepMin,Math.round(avg*0.5/50)*50));
   for(const q of z.P.slice(-4).concat([{i:z.ext.i,p:z.ext.p,type:z.dir>0?'H':'L',prov:true}])){if(!h[q.i])continue;const T=q.type==='L'?1:-1,s=T,t0=h[q.i].t;let k0=m.findIndex(b=>b.t>=t0);if(k0<8)continue;
     let ent=null;for(let j=k0+1;j<m.length;j++){const b=m[j],w=m.slice(j-8,j),ref=s>0?Math.max(...w.map(x=>x.h)):Math.min(...w.map(x=>x.l));
-      const bos=s*(b.c-ref)>0;if(s*(b.c-q.p)>young){if(bos||j===m.length-1||q.prov){const pb=m.slice(k0,j+1).find(x=>(s>0?x.l:x.h)===q.p);out.push({key:'N'+T+':'+Math.round(q.p),T,k:T===o.dirD?1:2,t:(pb||m[k0]).t,from:q.p,ran:s*(b.c-q.p),bt:b.t+900,src:'recon',nosig:true});}break;}if(bos){ent={t:b.t+900,p:b.c};break;}}
+      const bos=s*(b.c-ref)>0;if(s*(b.c-q.p)>young){if(bos||j===m.length-1||q.prov){const pb=m.slice(k0,j+1).find(x=>(s>0?x.l:x.h)===q.p);out.push({key:'N'+T+':'+Math.round(q.p),T,k:2,t:(pb||m[k0]).t,from:q.p,ran:s*(b.c-q.p),bt:b.t+900,src:'recon',nosig:true});}break;}if(bos){ent={t:b.t+900,p:b.c};break;}}
     if(!ent)continue;
     const SL=q.p-s*0.2*at,risk=Math.abs(ent.p-SL),cost=b37Cost(ent.p),TP=ent.p+s*Math.min(Math.max(1500,step),Math.max(step,1.5*risk+cost));
-    out.push({key:'R'+T+':'+Math.round(q.p),T,k:T===o.dirD?1:2,t:ent.t,entry:Math.round(ent.p),SL:Math.round(SL),TP:Math.round(TP),src:'recon',from:q.p});}
+    out.push({key:'R'+T+':'+Math.round(q.p),T,k:2,t:ent.t,entry:Math.round(ent.p),SL:Math.round(SL),TP:Math.round(TP),src:'recon',from:q.p});}
   return out;}
 function b39Eval(sg,o){const m=o.d15||[],s=sg.T,px=o.px;let res=null,rt=null,best=0;
   for(const b of m){if(b.t<sg.t)continue;const adv=s>0?b.l:b.h,fav=s>0?b.h:b.l;
@@ -1622,6 +1628,10 @@ function b39Render(o,EV){const el=$('b_prev');if(!el)return;const px=o.px,now=Da
       `<div><span class="lbl">ราคาไปแล้ว (+ = ทางกำไร)</span><b class="${v.mv>=0?'up':'down'}">${v.mv>=0?'+':'−'}${fmt(Math.abs(v.mv))}</b></div><div><span class="lbl">SL / TP</span><b>${fmt(sg.SL)} / ${fmt(sg.TP)}</b></div></div>`+
       `<div class="pvv ${vc}">${vt}</div></div>`;}).join('')+
     `<div class="lbl" style="margin-top:8px">"ยังตามทัน" = ราคายังห่างจุดเข้าไม่เกิน ¼ ของทางไป TP · ย้อนคำนวณ = คิดจากแท่ง 15m ตามกฎไม้ 2 (ประมาณ) · จอขึ้นสัญญาณจริง = ตอนเปิดหน้านี้ไว้ (เก็บในเครื่องนี้)</div>`;}
+
+/* v38.6: ฝั่งเดียวกันมีทั้งไม้ 1 และไม้ 2 → โชว์แผนที่พร้อมกว่า + บอกอีกแผน · เข้าแค่ไม้เดียว */
+function b40Alt(a){if(!a)return '';const st={go:'เข้าได้',wait:'รอ',late:'ไม่ทัน',no:'ยังไม่เข้า',off:'ไม่เล่น'}[a.vk]||'';
+  return `<div class="altn"><span class="ktag ${a.kind?a.kind.c:''}">ไม้ ${a.kind?a.kind.k:'?'}</span> ฝั่งเดียวกันอีกแผน: ${a.grid?'Limit':'เข้าแถว'} ${fmt(a.entry)} (${st}) · <b>เข้าแค่ไม้เดียว</b> ไม่ซ้อนเป็น 0.01 BTC</div>`;}
 
 initChart();try{chart.applyOptions({timeScale:{visible:true}});}catch(e){}initAcct();initLock();smInit();labInit();
 tickPrice().then(tickData);tickExtra();tickSys();

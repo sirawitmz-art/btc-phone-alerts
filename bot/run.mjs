@@ -110,9 +110,10 @@ try {
       let eta = ''; try { eta = b38Eta(e, o); } catch (_) {}
       side[T] = { vk: e.vk, vt: e.vt, key: e.key, kind: e.kind ? e.kind.k : null, grid: !!e.grid, entry: e.entry, rung: e.rung, SL: e.SL, TP: e.TP, qty: e.qty, lev: e.lev, liq: e.liq, slPct: e.slPct, gainU: e.gainU, lossU: e.lossU, status: e.status, eta };
     }
+    const alt = {}; for (const T of [1, -1]) { const a = (LAB.alt || {})[T]; alt[T] = a ? { vk: a.vk, kind: a.kind ? a.kind.k : null } : null; }
     const fc = LAB.fc || {};
     const lastD = (smClosed() || []).slice(-1)[0];
-    return { px: S.px, N, side, fav: LAB.fav, box: LAB.box ? { kind: LAB.box.kind, D: LAB.box.D, U: LAB.box.U } : null,
+    return { px: S.px, N, side, alt, fav: LAB.fav, box: LAB.box ? { kind: LAB.box.kind, D: LAB.box.D, U: LAB.box.U } : null,
       fc: { dir: fc.dir, target: fc.target, why: fc.why }, dirD: o ? o.dirD : null, dir4: o ? o.dir4 : null, wc: o && o.wc ? o.wc.txt : '',
       smTitle: (document.getElementById('sm_title') || {}).textContent || '', lastDaily: lastD ? lastD.t : null,
       k15: (S.k['15m'] || []).slice(-1)[0]?.t };
@@ -179,12 +180,14 @@ for (const T of [1, -1]) {
     'ราคาตอนนี้ ' + fmt(R.px) + ' · ' + melTime(now) + ' (เมลเบิร์น)',
     e.eta ? '⏱ ' + strip(e.eta) : '',
     other ? 'อีกฝั่ง: ' + vkTxt[other.vk] : '',
+    R.alt && R.alt[T] ? 'ฝั่งนี้มีไม้ ' + (R.alt[T].kind || '?') + ' ด้วย (' + vkTxt[R.alt[T].vk] + ') · เข้าแค่ไม้เดียว ไม่ซ้อน' : '',
+    st.lastSide && st.lastSide[T] && now - st.lastSide[T] < 6 * 36e5 ? '⚠ เพิ่งเตือน' + (L ? ' LONG' : ' SHORT') + ' ไปเมื่อ ' + melTime(st.lastSide[T]) + ' ถ้าเข้าไปแล้วอย่าเข้าซ้อน' : '',
     'ไม่ทันถ้าราคาวิ่งเลยไปแล้ว',
     'วันนี้บันทึกแล้ว ' + nTrades + '/3 ไม้ · แพ้ ' + nLoss + '/2 · ปิดไม้แล้วกดปุ่ม ✅/❌ ด้านล่าง',
     'B ยังไม่ผ่าน backtest · Mark กดเอง ตั้ง SL พร้อมเปิด',
     srcLine];
   await push(title, lines.filter(Boolean).join('\n'), 5, [L ? 'green_circle' : 'red_circle'], tapActions(e.key));
-  st.fired[key] = now; changed = true;
+  st.fired[key] = now; st.lastSide = st.lastSide || {}; st.lastSide[T] = now; changed = true;
 }
 
 // ---------- Track A: SMA 10/40 new cross (dashboard's own notifyOnce key) ----------

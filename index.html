@@ -238,6 +238,7 @@ details.oldsr{border:1px dashed var(--line);padding:10px 14px;margin-top:6px}det
 #b_toast{position:fixed;right:16px;bottom:16px;z-index:60;max-width:340px;background:#111;border:1px solid var(--line);border-left:4px solid #FFB547;padding:10px 30px 10px 12px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.5)}#b_toast.ok{border-left-color:var(--long)}#b_toast div{color:var(--ink2);margin-top:4px;font-size:12.5px}#b_toast button{position:absolute;top:4px;right:6px;background:none;border:0;color:var(--ink2);font-size:18px;cursor:pointer}
 .b41{grid-template-columns:1.2fr 1fr!important}
 @media(max-width:760px){#b_toast{left:16px;right:16px;max-width:none}}
+.manj{margin-top:8px}.manj summary{cursor:pointer;color:var(--ink2);font-size:13px}
 @media(max-width:760px){.labtf{grid-template-columns:1fr!important}.b37g{grid-template-columns:1fr}.grs{grid-template-columns:1fr}}
 </style>
 </head>
@@ -381,22 +382,24 @@ details.oldsr{border:1px dashed var(--line);padding:10px 14px;margin-top:6px}det
         <h3 style="margin-top:0">ตั้งค่าเงินทุน</h3>
         <div class="form" style="grid-template-columns:1fr 1fr">
           <div><label>ทุนเริ่มต้น (USDT)</label><input id="a_start" type="number" step="1"></div>
-          <div><label>เสี่ยงต่อไม้ (% ของเงินทำงาน)</label><input id="a_risk" type="number" step="0.5"></div>
+          <div><label>เสี่ยงต่อไม้ A (SMA) %</label><input id="a_risk" type="number" step="0.5"></div>
           <div><label>นับไม้ตั้งแต่วันที่ (ใช้กับปุ่มดึงผล)</label><input id="a_from" type="date"></div>
           <div><label>หยุดเทรดเมื่อขาดทุนในเดือนถึง (%)</label><input id="a_mcap" type="number" step="1"></div>
-          <div><label>เลเวอเรจ (Isolated)</label><input id="a_lev" type="number" step="1"></div>
+          <div style="display:none"><label>เลเวอเรจ (Isolated)</label><input id="a_lev" type="number" step="1"></div>
           <div><label>เตือนเมื่อราคาถึง (คั่นด้วย ,)</label><input id="a_alerts" type="text"></div>
         </div>
         <div class="tkrow" style="margin-top:10px"><span>เงินทำงาน (ใช้คำนวณใบเตรียมออเดอร์)</span><b id="a_work">–</b></div>
         <div class="tkrow"><span>A (SMA) แพ้ติดกันตอนนี้ (หยุดที่ 5)</span><b id="a_streak">–</b></div>
-        <div class="tkrow"><span>เสี่ยงได้ไม้ถัดไป</span><b id="a_nextrisk">–</b></div>
+        <div class="tkrow"><span>A: เสี่ยงได้ไม้ถัดไป <span class="lbl">(B ใช้ 0.005 BTC ตายตัว)</span></span><b id="a_nextrisk">–</b></div>
         <div class="tkrow"><span>ขาดทุนได้อีกในเดือนนี้</span><b id="a_mleft">–</b></div>
         <div class="note" id="a_src"></div>
       </div>
       <div class="c7">
         <h3 style="margin-top:0">บันทึกไม้ที่ปิดแล้ว</h3>
-        <div class="form" style="grid-template-columns:repeat(4,1fr);align-items:end">
-          <div><label>ระบบ</label><select id="j_sys"><option value="SMA">A · SMA 10/40 (เงินจริง)</option><option value="LAB">B · ระยะสั้น (เงินจริง)</option><option value="SR">S/R เดิม</option></select></div>
+        <div class="lbl" id="j_auto">เชื่อม Binance แล้วระบบจดไม้ที่ปิดให้เองทุก 5 นาที</div>
+        <details class="manj"><summary>เพิ่ม / แก้ไม้เอง (ปกติไม่ต้อง)</summary>
+        <div class="form" style="grid-template-columns:repeat(4,1fr);align-items:end;margin-top:8px">
+          <div><label>ระบบ</label><select id="j_sys"><option value="SMA">A · SMA 10/40 (เงินจริง)</option><option value="LAB">B · ระยะสั้น (เงินจริง)</option><option value="MAN">เทรดเอง (ไม่นับ A/B)</option><option value="SR">S/R เดิม</option></select></div>
           <div><label>วันที่</label><input id="j_d" type="date"></div>
           <div><label>ฝั่ง</label><select id="j_s"><option>Long</option><option>Short</option></select></div>
           <div><label>ราคาเข้า</label><input id="j_e" type="number"></div>
@@ -405,13 +408,14 @@ details.oldsr{border:1px dashed var(--line);padding:10px 14px;margin-top:6px}det
           <div><label>คะแนน checklist (B)</label><input id="j_sc" type="number" min="0" max="10" step="1" placeholder="0–10"></div>
           <div style="grid-column:span 3"><label>พลาดอะไร / เรียนรู้อะไร</label><input id="j_m" type="text" maxlength="200" placeholder="เช่น เข้าก่อนแท่งปิด, SL แคบไป, ทำตามแผนครบ"></div>
           <div><label>ทำตามกฎครบ</label><select id="j_r"><option>ใช่</option><option>ไม่</option></select></div>
-          <div style="grid-column:span 2"><button class="btn pri" id="j_add">บันทึกไม้นี้</button> <button class="btn" id="j_sync" style="display:none">จดอัตโนมัติจาก Binance (กดเพื่อดึงตอนนี้)</button></div>
+          <div style="grid-column:span 2"><button class="btn pri" id="j_add">บันทึกไม้นี้</button> <button class="btn" id="j_sync" style="display:none">ดึงจาก Binance ตอนนี้</button></div>
         </div>
+        </details>
 <div style="overflow-x:auto;max-width:100%">        <table style="margin-top:10px"><thead><tr><th>#</th><th>วันที่</th><th>ฝั่ง</th><th class="num">เข้า</th><th class="num">ออก</th><th class="num">กำไร/ขาดทุน</th><th class="num">ยอดหลังไม้</th><th>คะแนน · พลาดอะไร</th><th>ตามกฎ</th><th></th></tr></thead><tbody id="j_rows"></tbody></table></div>
       </div>
     </div>
     </details>
-    <div class="note">กรอกกำไรขาดทุนสุทธิจาก Binance (Futures › Position History) ที่หักค่าเทรดและ funding แล้ว ยอดหลังไม้และเงินทำงานจะคำนวณให้เอง แล้วส่งต่อไปใช้ในใบเตรียมออเดอร์ทันที ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น</div>
+    <div class="note">จดอัตโนมัติจาก Binance (หักค่าเทรดและ funding แล้ว) · ไม้ที่ตรงสัญญาณ B ติดป้ายไม้ 1/2 · ไม้ที่ไม่ตรงสัญญาณ = "เทรดเอง" ไม่นับสถิติ A/B แต่นับในเพดานขาดทุนเดือน · ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น</div>
   </div>
 
   <div class="card c12" id="apiCard" style="display:none">
@@ -587,13 +591,13 @@ function acct(){const RJ=JR,tot=RJ.reduce((a,b)=>a+(+b.p||0),0),bal=A.start+tot,
   const mon=ymLocal(),mPnl=RJ.filter(x=>(x.d||'').slice(0,7)===mon).reduce((a,b)=>a+(+b.p||0),0),mLimit=A.start*A.mcap/100;
   let streak=0;{const SR=JR.filter(x=>x.sys==='SMA');for(let i=SR.length-1;i>=0&&(+SR[i].p)<=0;i--)streak++;}
   return {tot,bal,kept,work:Math.max(0,work),riskU:Math.max(0,work)*A.risk/100,mPnl,mLeft:mLimit+Math.min(0,mPnl),mHit:mPnl<=-mLimit,streak};}
-function renderAcct(){const a=acct(),RJ=JR,n=RJ.length,w=RJ.filter(x=>+x.p>0).length,rule=JR.filter(x=>x.r==='ใช่').length,nSM=JR.filter(x=>x.sys==='SMA').length,nLB=JR.filter(x=>x.sys==='LAB').length;
+function renderAcct(){const a=acct(),RJ=JR.filter(x=>x.sys!=='DUP'),n=RJ.length,w=RJ.filter(x=>+x.p>0).length,rule=RJ.filter(x=>x.r==='ใช่').length,nSM=JR.filter(x=>x.sys==='SMA').length,nLB=JR.filter(x=>x.sys==='LAB').length;
   $('j_prog').textContent='A (SMA) '+nSM+' / 5 ไม้ · B ระยะสั้น '+nLB+' / 30 ไม้ แล้วมาทบทวนผลกัน';
-  $('a_kpis').innerHTML=[['ยอดในบัญชี',(API.ok&&API.wallet!=null?fmt(API.wallet,2)+' <span class="pill">จาก Binance</span>':fmt(a.bal,2))+' USDT'],['กำไร/ขาดทุนสะสม',`<span class="${a.tot>=0?'up':'down'}">${sgn(a.tot,2)}</span> USDT`],['ชนะ (เงินจริง)',n?Math.round(w/n*100)+'%':'–'],['ทำตามกฎครบ (ทุกไม้)',JR.length?Math.round(rule/JR.length*100)+'%':'–']].map(([l,v])=>`<div><div class="lbl">${l}</div><b>${v}</b></div>`).join('');
+  $('a_kpis').innerHTML=[['ยอดในบัญชี',(API.ok&&API.wallet!=null?fmt(API.wallet,2)+' <span class="pill">จาก Binance</span>':fmt(a.bal,2))+' USDT'],['กำไร/ขาดทุนสะสม',`<span class="${a.tot>=0?'up':'down'}">${sgn(a.tot,2)}</span> USDT`],['ชนะ (เงินจริง)',n?Math.round(w/n*100)+'%':'–'],['ทำตามกฎครบ (ทุกไม้)',n?Math.round(rule/n*100)+'%':'–']].map(([l,v])=>`<div><div class="lbl">${l}</div><b>${v}</b></div>`).join('');
   $('a_work').textContent=fmt(a.work,2)+' USDT';$('a_streak').innerHTML=a.streak>=5?`<span class="down">${a.streak} ไม้ · ถึงจุดหยุด พักระบบ A แล้วทบทวน</span>`:a.streak+' ไม้';$('a_nextrisk').textContent=fmt(a.riskU,2)+' USDT';
-  $('a_mleft').innerHTML=a.mHit?'<span class="down">ถึงเพดานแล้ว หยุดจนขึ้นเดือนใหม่</span>':fmt(a.mLeft,2)+' USDT';
+  $('a_mleft').innerHTML=(a.mHit?'<span class="down">ถึงเพดานแล้ว หยุดจนขึ้นเดือนใหม่</span>':fmt(a.mLeft,2)+' USDT')+' <span class="lbl">(เดือนนี้ '+sgn(a.mPnl,2)+' · เพดาน −'+fmt(A.start*A.mcap/100,2)+')</span>';
   $('a_src').textContent=(API.ok?'เงินทำงานคิดจากยอดจริงใน Binance':'เงินทำงานคิดจากทุนเริ่มต้นบวกผลทุกไม้ในบันทึก')+' · เพดานขาดทุนนับตามเดือนเวลาเครื่องนี้ (Melbourne) จากไม้ในบันทึกเท่านั้น';
-  let run=A.start;$('j_rows').innerHTML=JR.length?JR.map((x,i)=>{const lab=x.sys==='LAB';run+=(+x.p||0);return `<tr><td>${i+1}</td><td>${x.d||''}</td><td class="${x.s==='Long'?'up':x.s==='Short'?'down':''}">${x.s==='Long'?'▲ Long':x.s==='Short'?'▼ Short':(x.s||'–')} <span class="pill">${x.sys==='SMA'?'A SMA':lab?'B ระยะสั้น'+(x.k?' · ไม้ '+x.k:''):'S/R เดิม'}</span></td><td class="num">${fmt(+x.e)}</td><td class="num">${fmt(+x.x)}</td><td class="num ${+x.p>=0?'up':'down'}">${sgn(+x.p,2)}</td><td class="num">${fmt(run,2)}</td><td class="jm">${x.sc!=null&&x.sc!==''?'<b>'+x.sc+'/10</b> ':''}${(x.m||'').replace(/[<>&]/g,'')}</td><td><select class="jsel" data-i="${i}"><option${x.r==='ใช่'?' selected':''}>ใช่</option><option${x.r==='ไม่'?' selected':''}>ไม่</option></select></td><td><button class="copy" data-del="${i}">ลบ</button></td></tr>`;}).join(''):'<tr><td colspan="10" class="lbl">ยังไม่มีไม้ที่บันทึก ปิดไม้แรกแล้วกรอกผลด้านบน</td></tr>';
+  let run=A.start;$('j_rows').innerHTML=JR.length?JR.map((x,i)=>{const lab=x.sys==='LAB';run+=(+x.p||0);return `<tr><td>${i+1}</td><td>${x.d||''}</td><td class="${x.s==='Long'?'up':x.s==='Short'?'down':''}">${x.s==='Long'?'▲ Long':x.s==='Short'?'▼ Short':(x.s||'–')} <span class="pill">${x.sys==='SMA'?'A SMA':lab?'B ระยะสั้น'+(x.k?' · ไม้ '+x.k:''):x.sys==='MAN'?'เทรดเอง':x.sys==='DUP'?'ซ้ำกับที่จดอัตโนมัติ · ไม่นับ':'S/R เดิม'}</span></td><td class="num">${fmt(+x.e)}</td><td class="num">${fmt(+x.x)}</td><td class="num ${+x.p>=0?'up':'down'}">${sgn(+x.p,2)}</td><td class="num">${fmt(run,2)}</td><td class="jm">${x.sc!=null&&x.sc!==''?'<b>'+x.sc+'/10</b> ':''}${(x.m||'').replace(/[<>&]/g,'')}</td><td><select class="jsel" data-i="${i}"><option${x.r==='ใช่'?' selected':''}>ใช่</option><option${x.r==='ไม่'?' selected':''}>ไม่</option></select></td><td><button class="copy" data-del="${i}">ลบ</button></td></tr>`;}).join(''):'<tr><td colspan="10" class="lbl">ยังไม่มีไม้ที่บันทึก ปิดไม้แรกแล้วกรอกผลด้านบน</td></tr>';
   document.querySelectorAll('#j_rows select').forEach(s=>s.onchange=()=>{JR[+s.dataset.i].r=s.value;saveAll();renderAll();});
   document.querySelectorAll('#j_rows [data-del]').forEach(b=>b.onclick=()=>{JR.splice(+b.dataset.del,1);saveAll();renderAll();});}
 
@@ -1655,10 +1659,11 @@ async function syncPnl(auto){const btn=$('j_sync');if(btn&&!auto)btn.textContent
     let added=0;for(const g of trips){const id='bn'+g.t0;if(JR.some(x=>x.id===id))continue;
       const f=fund.filter(x=>x.time>=g.t0&&x.time<=g.t1).reduce((a,x)=>a+(+x.income),0),ein=g.inV/g.inQ,hrs=(g.t1-g.t0)/36e5;
       const m=sigs.filter(x=>x.T===g.dir&&Math.abs(x.t-g.t0/1000)<3*3600&&Math.abs(x.entry-ein)<600).sort((a,b)=>Math.abs(a.t-g.t0/1000)-Math.abs(b.t-g.t0/1000))[0];
-      const sys=m?'LAB':hrs>=24?'SMA':'LAB',k=m?m.k:null;
+      const sys=m?'LAB':'MAN',k=m?m.k:null;
       JR.push({id,auto:1,sys,k,d:new Date(g.t1).toLocaleDateString('en-CA'),s:g.dir>0?'Long':'Short',e:ein.toFixed(1),x:(g.outV/g.outQ).toFixed(1),p:(g.pnl+f).toFixed(2),r:'ใช่',
-        m:'จดอัตโนมัติ'+(m?` · ตรงสัญญาณไม้ ${m.k}`:sys==='SMA'?' · ถือเกิน 1 วัน = A':' · ระยะสั้น (ไม่ตรงสัญญาณไหน)')+` · ${Math.max(1,Math.round(hrs*60))} นาที`});added++;}
-    JR.sort((a,b)=>(a.d||'').localeCompare(b.d||''));if(added){saveAll();renderAll();}
+        m:'จดอัตโนมัติ'+(m?` · ตรงสัญญาณไม้ ${m.k}`:' · ไม่ตรงสัญญาณ A/B = เทรดเอง')+` · ${Math.max(1,Math.round(hrs*60))} นาที`});added++;}
+    JR.sort((a,b)=>(a.d||'').localeCompare(b.d||''));if(added){saveAll();renderAll();b42Mig();}
+    const ja=$('j_auto');if(ja)ja.textContent=(added?'จดเพิ่ม '+added+' ไม้ · ':'')+'จดอัตโนมัติทุก 5 นาที · ล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
     if(btn)btn.textContent=added?'จดเพิ่ม '+added+' ไม้อัตโนมัติ ✓':'จดอัตโนมัติทุก 5 นาที · ล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
   }catch(e){if(btn)btn.textContent='ดึงไม่ได้: '+e.message;}}
 setInterval(()=>{try{if(API.ok&&(!API._ls||Date.now()-API._ls>5*60e3)){API._ls=Date.now();syncPnl(true);}}catch(e){}},20000);
@@ -1666,6 +1671,17 @@ setInterval(()=>{try{if(API.ok&&(!API._ls||Date.now()-API._ls>5*60e3)){API._ls=D
 /* v38.6: ฝั่งเดียวกันมีทั้งไม้ 1 และไม้ 2 → โชว์แผนที่พร้อมกว่า + บอกอีกแผน · เข้าแค่ไม้เดียว */
 function b40Alt(a){if(!a)return '';const st={go:'เข้าได้',wait:'รอ',late:'ไม่ทัน',no:'ยังไม่เข้า',off:'ไม่เล่น'}[a.vk]||'';
   return `<div class="altn"><span class="ktag ${a.kind?a.kind.c:''}">ไม้ ${a.kind?a.kind.k:'?'}</span> ฝั่งเดียวกันอีกแผน: ${a.grid?'Limit':'เข้าแถว'} ${fmt(a.entry)} (${st}) · <b>เข้าแค่ไม้เดียว</b> ไม่ซ้อนเป็น 0.01 BTC</div>`;}
+
+/* v38.8: ไม้ที่จดอัตโนมัติแบบเดิมที่ติด A เพราะถือนาน → เปลี่ยนเป็น "เทรดเอง" · ตัดไม้ที่กรอกเองซ้ำกับที่จดอัตโนมัติ · เพดานขาดทุนเดือนนับจากไม้ไม่ซ้ำ */
+function b42Mig(){try{let ch=0;for(const x of JR){if(x.auto&&x.sys==='SMA'&&/ถือเกิน 1 วัน/.test(x.m||'')){x.sys='MAN';x.m=(x.m||'').replace(' · ถือเกิน 1 วัน = A',' · ไม่ตรงสัญญาณ A/B = เทรดเอง');ch=1;}
+  if(x.auto&&x.sys==='LAB'&&!x.k&&/ไม่ตรงสัญญาณไหน/.test(x.m||'')){x.sys='MAN';x.m=x.m.replace(' · ระยะสั้น (ไม่ตรงสัญญาณไหน)',' · ไม่ตรงสัญญาณ A/B = เทรดเอง');ch=1;}}
+  const keep=b42Dedup(JR.filter(x=>x.sys!=='DUP'));for(const x of JR){if(x.sys!=='DUP'&&!keep.includes(x)){x.sys0=x.sys;x.sys='DUP';ch=1;}}if(ch){saveAll();renderAll();}}catch(e){}}
+setTimeout(b42Mig,0);
+function b42Dedup(R){const au=R.filter(x=>x.id&&String(x.id).startsWith('bn'));return R.filter(x=>{if(x.id&&String(x.id).startsWith('bn'))return true;return !au.some(a=>a.d===x.d&&a.s===x.s&&Math.abs((+a.e)-(+x.e))<=Math.max(30,(+a.e)*0.002)&&Math.abs((+a.p)-(+x.p))<=Math.max(0.3,Math.abs(+a.p)*0.15));});}
+function acct(){const RJ=b42Dedup(JR.filter(x=>x.sys!=='DUP')),tot=RJ.reduce((a,b)=>a+(+b.p||0),0),bal=A.start+tot,kept=0,work=(API.ok&&API.wallet!=null?API.wallet:bal);
+  const mon=new Date().toLocaleDateString('en-CA',{timeZone:TZM}).slice(0,7),mPnl=RJ.filter(x=>(x.d||'').slice(0,7)===mon).reduce((a,b)=>a+(+b.p||0),0),mLimit=A.start*A.mcap/100;
+  let streak=0;{const SR=RJ.filter(x=>x.sys==='SMA');for(let i=SR.length-1;i>=0&&(+SR[i].p)<=0;i--)streak++;}
+  return {tot,bal,kept,work:Math.max(0,work),riskU:Math.max(0,work)*A.risk/100,mPnl,mLeft:Math.max(0,mLimit+Math.min(0,mPnl)),mHit:mPnl<=-mLimit,streak,dup:JR.length-RJ.length};}
 
 initChart();try{chart.applyOptions({timeScale:{visible:true}});}catch(e){}initAcct();initLock();smInit();labInit();
 tickPrice().then(tickData);tickExtra();tickSys();

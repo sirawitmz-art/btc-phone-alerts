@@ -163,7 +163,7 @@ for (const n of R.N.filter(x => x.k.startsWith('sma:'))) {
 // ---------- daily 8 AM Melbourne summary (proves the bot is alive) or manual test ----------
 const hourMel = +new Date(now).toLocaleString('en-US', { timeZone: TZ, hour: '2-digit', hour12: false });
 const day = new Date(now).toLocaleDateString('en-CA', { timeZone: TZ });
-if (FORCE || (hourMel >= 8 && st.daily !== day)) {
+if (FORCE || (hourMel >= 8 && hourMel < 11 && st.daily !== day)) {
   const sd = T => { const e = R.side[T]; if (!e) return (T > 0 ? '▲ LONG' : '▼ SHORT') + ': ข้อมูลไม่พอ'; return (T > 0 ? '▲ LONG' : '▼ SHORT') + ' ไม้ ' + (e.kind || '?') + ': ' + vkTxt[e.vk] + ' · เข้า ' + fmt(e.entry) + ' SL ' + fmt(e.SL) + ' TP ' + fmt(e.TP); };
   const msg = [
     'ราคา ' + fmt(R.px) + ' · ' + melTime(now),

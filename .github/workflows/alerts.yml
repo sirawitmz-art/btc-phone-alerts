@@ -23,7 +23,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Check signals
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC || 'btc-mk-92109cf2d5f3' }}   # private repo; secret overrides if set
           CHROME_CHANNEL: chrome
           FORCE_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test && '1' || '0' }}
         run: node bot/run.mjs

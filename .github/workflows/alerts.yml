@@ -1,4 +1,4 @@
-name: btc-alerts
+name: btc-alerts   # BTC phone alerts
 on:
   schedule:
     - cron: '9,39 * * * *'   # every 30 min (GitHub can run 5-20 min late)

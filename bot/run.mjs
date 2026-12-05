@@ -84,8 +84,11 @@ const browser = await chromium.launch(launch);
 let R;
 try {
   const ctx = await browser.newContext({ timezoneId: TZ, locale: 'th-TH', viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(`window.__CAP = ${+(process.env.CAPITAL || 37)};`);
   await ctx.addInitScript(() => {
     try { localStorage.setItem('btcdash_pin_v1', 'none'); } catch (e) {}
+    // capital for the dashboard's "SL loss > 25% of capital = ไม่เข้า" rule (bot has no journal)
+    try { const c = +(window.__CAP || 0); if (c > 0) { const a = JSON.parse(localStorage.getItem('btcdash_acct_v3') || '{}'); a.start = c; localStorage.setItem('btcdash_acct_v3', JSON.stringify(a)); } } catch (e) {}
     window.WebSocket = undefined;                       // polling only
     window.__N = [];
     window.Notification = class { static permission = 'granted'; static requestPermission() { return Promise.resolve('granted'); } constructor() {} };
@@ -103,17 +106,22 @@ try {
     try { smRender(); } catch (e) {}
     try { labRender(); } catch (e) {}
     const o = labBase();
-    const side = {};
-    for (const T of [1, -1]) {
-      const e = LAB.side[T];
-      if (!e) { side[T] = null; continue; }
-      let eta = ''; try { eta = b38Eta(e, o); } catch (_) {}
-      side[T] = { vk: e.vk, vt: e.vt, key: e.key, kind: e.kind ? e.kind.k : null, grid: !!e.grid, entry: e.entry, rung: e.rung, SL: e.SL, TP: e.TP, qty: e.qty, lev: e.lev, liq: e.liq, slPct: e.slPct, gainU: e.gainU, lossU: e.lossU, status: e.status, eta };
+    // v39: the dashboard shows two cards, ไม้ 1 (trend) and ไม้ 2 (wave leg), after b47Fix (cost / 25%-capital / สวน rules)
+    const pick = e => { if (!e) return null; let eta = ''; try { eta = b38Eta(e, o); } catch (_) {}
+      return { vk: e.vk, vt: e.vt, key: e.key, s: e.s, kind: e.kind ? e.kind.k : null, ctr: !!e.ctr, grid: !!e.grid, entry: e.entry, rung: e.rung, SL: e.SL, TP: e.TP, qty: e.qty, lev: e.lev, liq: e.liq, slPct: e.slPct, gainU: e.gainU, lossU: e.lossU, netR: e.netR, status: e.status, eta }; };
+    let plans = [];
+    if (typeof b47Plans === 'function' && LAB.wv) {
+      const cand = [LAB.side[1], LAB.side[-1], (LAB.alt || {})[1], (LAB.alt || {})[-1]];
+      const E1 = cand.find(e => e && e.kind && e.kind.k === 1) || null;
+      plans = b47Plans(o, E1, LAB.wv).map((p, i) => { const e = typeof b47Fix === 'function' ? b47Fix(p.e) : p.e; const x = pick(e); if (x) { x.slot = i + 1; x.T = p.T; } return x; }).filter(Boolean);
+    } else {
+      for (const T of [1, -1]) { const x = pick(LAB.side[T]); if (x) { x.slot = x.kind || 0; x.T = T; plans.push(x); } }
     }
-    const alt = {}; for (const T of [1, -1]) { const a = (LAB.alt || {})[T]; alt[T] = a ? { vk: a.vk, kind: a.kind ? a.kind.k : null } : null; }
+    const side = {}; for (const T of [1, -1]) side[T] = pick(LAB.side[T]);
+    const alt = {};
     const fc = LAB.fc || {};
     const lastD = (smClosed() || []).slice(-1)[0];
-    return { px: S.px, N, side, alt, fav: LAB.fav, box: LAB.box ? { kind: LAB.box.kind, D: LAB.box.D, U: LAB.box.U } : null,
+    return { px: S.px, N, plans, side, alt, fav: LAB.fav, box: LAB.box ? { kind: LAB.box.kind, D: LAB.box.D, U: LAB.box.U } : null,
       fc: { dir: fc.dir, target: fc.target, why: fc.why }, dirD: o ? o.dirD : null, dir4: o ? o.dir4 : null, wc: o && o.wc ? o.wc.txt : '',
       smTitle: (document.getElementById('sm_title') || {}).textContent || '', lastDaily: lastD ? lastD.t : null,
       k15: (S.k['15m'] || []).slice(-1)[0]?.t };
@@ -127,8 +135,8 @@ try {
   process.exit(0);
 }
 await browser.close();
-if (DRY && process.env.TEST_GO) { const e = R.side[+process.env.TEST_GO]; if (e) e.vk = 'go'; R.N.push({ k: 'sma:test:1', t: '▲ SMA 10/40 → LONG', b: 'แท่งรายวันปิด 1 · SL 2 · 0.001 BTC 5x · ถามก่อนเปิดออเดอร์' }); }
-console.log(JSON.stringify({ src: SRC, px: R.px, fav: R.fav, box: R.box, fc: R.fc, dirD: R.dirD, side: R.side, notes: R.N, sma: R.smTitle }, null, 1));
+if (DRY && process.env.TEST_GO) { const e = R.plans[+process.env.TEST_GO - 1]; if (e) e.vk = 'go'; R.N.push({ k: 'sma:test:1', t: '▲ SMA 10/40 → LONG', b: 'แท่งรายวันปิด 1 · SL 2 · 0.001 BTC 5x · ถามก่อนเปิดออเดอร์' }); }
+console.log(JSON.stringify({ src: SRC, px: R.px, fav: R.fav, box: R.box, fc: R.fc, dirD: R.dirD, plans: R.plans, notes: R.N, sma: R.smTitle }, null, 1));
 
 const srcLine = SRC === 'spot' ? '⚠ ใช้ราคา Spot (เซิร์ฟเวอร์ดึง Futures ไม่ได้) ตัวเลขอาจต่างจากแดชบอร์ด ~$10–50 เช็กแดชบอร์ดก่อนเข้า' : '';
 const vkTxt = { go: 'เข้าได้', wait: 'รอ/ตั้งรอได้', late: 'ไม่ทันแล้ว', no: 'ยังไม่เข้า', off: 'ไม่เล่น' };
@@ -165,22 +173,23 @@ const tapActions = key => [
   { action: 'http', label: '✅ ชนะ', url: 'https://ntfy.sh/' + TOPIC, method: 'POST', headers: { Title: 'Logged', Tags: 'memo', Priority: '2' }, body: 'win ' + key + ' · บันทึกแล้ว ✅ ชนะ (บอทนับให้รอบถัดไป)', clear: true },
   { action: 'http', label: '❌ แพ้', url: 'https://ntfy.sh/' + TOPIC, method: 'POST', headers: { Title: 'Logged', Tags: 'memo', Priority: '2' }, body: 'loss ' + key + ' · บันทึกแล้ว ❌ แพ้ (บอทนับให้รอบถัดไป)', clear: true }];
 
-// ---------- Track B: new "go" signals ----------
-for (const T of [1, -1]) {
-  const e = R.side[T];
-  if (!e || e.vk !== 'go' || bStop) continue;
+// ---------- Track B: new "go" signals (one per card: ไม้ 1 / ไม้ 2) ----------
+const goNow = R.plans.filter(e => e.vk === 'go');
+for (const e of R.plans) {
+  if (e.vk !== 'go' || bStop) continue;
   const key = 'bgo:' + e.key;
   if (st.fired[key]) continue;
-  const L = T > 0, other = R.side[-T];
-  const title = (L ? '▲ B LONG' : '▼ B SHORT') + ' · ไม้ ' + (e.kind || '?') + (e.grid ? ' (กรอบ)' : '') + ' เข้าได้';
+  const T = e.T, L = T > 0, other = R.plans.find(x => x !== e);
+  const title = (L ? '▲ B LONG' : '▼ B SHORT') + ' · ไม้ ' + e.slot + (e.ctr ? ' สวนเทรนด์' : '') + (e.grid ? ' (กรอบ)' : '') + ' เข้าได้';
   const lines = [
     (e.grid ? 'ตั้ง Limit ' + (L ? 'Buy ' : 'Sell ') : 'เข้า ~') + fmt(e.entry),
     'SL ' + fmt(e.SL) + ' (' + (e.slPct || 0).toFixed(2) + '%) · TP ' + fmt(e.TP) + ' (+' + fmt(Math.abs(e.TP - e.entry)) + ')',
-    fmt(e.qty, 3) + ' BTC · ' + e.lev + 'x Isolated · ได้ ~+' + fmt(e.gainU, 2) + ' / เสีย ~−' + fmt(e.lossU, 2) + ' USDT',
+    fmt(e.qty, 3) + ' BTC · ' + e.lev + 'x Isolated · ได้ ~+' + fmt(e.gainU, 2) + ' / เสีย ~−' + fmt(e.lossU, 2) + ' USDT' + (isFinite(e.netR) ? ' (ได้:เสีย ' + e.netR.toFixed(1) + ':1)' : ''),
     'ราคาตอนนี้ ' + fmt(R.px) + ' · ' + melTime(now) + ' (เมลเบิร์น)',
     e.eta ? '⏱ ' + strip(e.eta) : '',
-    other ? 'อีกฝั่ง: ' + vkTxt[other.vk] : '',
-    R.alt && R.alt[T] ? 'ฝั่งนี้มีไม้ ' + (R.alt[T].kind || '?') + ' ด้วย (' + vkTxt[R.alt[T].vk] + ') · เข้าแค่ไม้เดียว ไม่ซ้อน' : '',
+    e.ctr ? '⚠ สวนเทรนด์รายวัน: เป้าสั้น ออกไว' : '',
+    other ? 'ไม้ ' + other.slot + ': ' + (other.T > 0 ? 'LONG ' : 'SHORT ') + vkTxt[other.vk] : '',
+    goNow.length > 1 && goNow.every(x => x.T === T) ? 'ไม้ 1 กับไม้ 2 ฝั่งเดียวกัน · เข้าแค่ไม้เดียว ไม่ซ้อน' : '',
     st.lastSide && st.lastSide[T] && now - st.lastSide[T] < 6 * 36e5 ? '⚠ เพิ่งเตือน' + (L ? ' LONG' : ' SHORT') + ' ไปเมื่อ ' + melTime(st.lastSide[T]) + ' ถ้าเข้าไปแล้วอย่าเข้าซ้อน' : '',
     'ไม่ทันถ้าราคาวิ่งเลยไปแล้ว',
     'วันนี้บันทึกแล้ว ' + nTrades + '/3 ไม้ · แพ้ ' + nLoss + '/2 · ปิดไม้แล้วกดปุ่ม ✅/❌ ด้านล่าง',
@@ -201,16 +210,16 @@ for (const n of R.N.filter(x => x.k.startsWith('sma:'))) {
 const hourMel = +new Date(now).toLocaleString('en-US', { timeZone: TZ, hour: '2-digit', hour12: false });
 const day = new Date(now).toLocaleDateString('en-CA', { timeZone: TZ });
 if (FORCE || (hourMel >= 8 && hourMel < 11 && st.daily !== day)) {
-  const sd = T => { const e = R.side[T]; if (!e) return (T > 0 ? '▲ LONG' : '▼ SHORT') + ': ข้อมูลไม่พอ'; return (T > 0 ? '▲ LONG' : '▼ SHORT') + ' ไม้ ' + (e.kind || '?') + ': ' + vkTxt[e.vk] + ' · เข้า ' + fmt(e.entry) + ' SL ' + fmt(e.SL) + ' TP ' + fmt(e.TP); };
+  const sd = e => 'ไม้ ' + e.slot + ' ' + (e.T > 0 ? '▲ LONG' : '▼ SHORT') + ': ' + vkTxt[e.vk] + ' · เข้า ' + fmt(e.entry) + ' SL ' + fmt(e.SL) + ' TP ' + fmt(e.TP);
   const msg = [
     'ราคา ' + fmt(R.px) + ' · ' + melTime(now),
     R.box ? 'ภาพใหญ่: ออกข้าง ' + R.box.kind + ' ' + fmt(R.box.D) + '–' + fmt(R.box.U) : 'รายวัน ' + (R.dirD > 0 ? 'ขึ้น' : R.dirD < 0 ? 'ลง' : 'ออกข้าง') + ' · 4H ' + (R.dir4 > 0 ? 'ขึ้น' : R.dir4 < 0 ? 'ลง' : 'ออกข้าง'),
     R.fc && R.fc.target ? 'ขาถัดไป: ' + (R.fc.dir > 0 ? '▲ ขึ้น' : '▼ ลง') + 'ไปแถว ' + fmt(R.fc.target) : '',
-    sd(1), sd(-1),
+    ...R.plans.map(sd),
     'A (SMA): ' + strip(R.smTitle),
     'B วันนี้: ' + nTrades + '/3 ไม้ · แพ้ ' + nLoss + '/2' + (bStop ? ' · หยุดแล้ว' : ''),
     srcLine || 'ข้อมูล Binance Futures',
-    'บอทเช็กทุก ~30 นาที (GitHub อาจช้ากว่านี้) เตือนเฉพาะสัญญาณใหม่'];
+    'บอทเช็กทุก ~10 นาที เตือนเฉพาะสัญญาณใหม่'];
   await push(FORCE ? '✅ ทดสอบแจ้งเตือน BTC' : '☀ สรุปเช้า BTC', msg.filter(Boolean).join('\n'), 2, ['spiral_notepad']);
   if (!FORCE) { st.daily = day; changed = true; }
 }

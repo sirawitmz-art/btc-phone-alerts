@@ -1,38 +1,52 @@
 name: btc-alerts   # BTC phone alerts
+# Self-relaunching loop: each run checks every 10 min for ~5h40m, then starts the next run.
+# The schedule is only a backup in case the chain ever breaks (GitHub cron is unreliable).
 on:
   schedule:
-    - cron: '9,39 * * * *'   # every 30 min (GitHub can run 5-20 min late)
+    - cron: '9 */3 * * *'
   workflow_dispatch:
     inputs:
       test:
-        description: 'Send a test notification now'
+        description: 'Send one test notification now (no loop)'
         type: boolean
-        default: true
+        default: false
 permissions:
   contents: write
-concurrency: btc-alerts
+  actions: write
+concurrency:
+  group: btc-alerts-${{ inputs.test == true && 'test' || 'loop' }}
+  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
-      - name: Check signals
+      - name: Check signals (loop)
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC || 'btc-mk-92109cf2d5f3' }}   # private repo; secret overrides if set
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           CHROME_CHANNEL: chrome
-          FORCE_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test && '1' || '0' }}
-        run: node bot/run.mjs
-      - name: Save state (dedupe)
+          FORCE_TEST: ${{ inputs.test == true && '1' || '0' }}
         run: |
-          if [ -n "$(git status --porcelain state.json)" ]; then
-            git config user.name "btc-bot"
-            git config user.email "btc-bot@users.noreply.github.com"
-            git add state.json
-            git commit -m "update state" -q
-            git push -q
-          fi
+          git config user.name "btc-bot"
+          git config user.email "btc-bot@users.noreply.github.com"
+          end=$(( $(date +%s) + 340*60 ))
+          while :; do
+            timeout 240 node bot/run.mjs || echo "bot run failed (will retry next round)"
+            if [ -n "$(git status --porcelain state.json)" ]; then
+              git add state.json && git commit -m "update state" -q
+              git pull -q --rebase && git push -q || echo "state push failed"
+            fi
+            [ "$FORCE_TEST" = "1" ] && break
+            [ $(date +%s) -ge $end ] && break
+            sleep 600
+          done
+      - name: Start next run
+        if: ${{ always() && inputs.test != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run alerts.yml --ref main -f test=false

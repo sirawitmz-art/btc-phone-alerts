@@ -3,7 +3,7 @@ name: btc-alerts   # BTC phone alerts
 # The schedule is only a backup in case the chain ever breaks (GitHub cron is unreliable).
 on:
   schedule:
-    - cron: '9 */3 * * *'
+    - cron: '17 * * * *'   # hourly backup: restarts the loop if it ever stops
   workflow_dispatch:
     inputs:
       test:
@@ -13,9 +13,6 @@ on:
 permissions:
   contents: write
   actions: write
-concurrency:
-  group: btc-alerts-${{ inputs.test == true && 'test' || 'loop' }}
-  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -26,7 +23,20 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
+      - name: Skip if another loop is already running
+        id: guard
+        if: ${{ inputs.test != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3 4; do
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/alerts.yml/runs?status=in_progress&per_page=20" --jq "[.workflow_runs[]|select(.id != ${{ github.run_id }})]|length")
+            [ "$n" = "0" ] && { echo "run=1" >> $GITHUB_OUTPUT; exit 0; }
+            sleep 20
+          done
+          echo "Another loop is running, this one exits."; echo "run=0" >> $GITHUB_OUTPUT
       - name: Check signals (loop)
+        if: ${{ inputs.test == true || steps.guard.outputs.run == '1' }}
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           CHROME_CHANNEL: chrome
@@ -46,7 +56,7 @@ jobs:
             sleep 600
           done
       - name: Start next run
-        if: ${{ always() && inputs.test != true }}
+        if: ${{ always() && inputs.test != true && steps.guard.outputs.run == '1' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run alerts.yml --ref main -f test=false

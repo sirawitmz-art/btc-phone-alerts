@@ -199,6 +199,25 @@ for (const e of R.plans) {
   st.fired[key] = now; st.lastSide = st.lastSide || {}; st.lastSide[T] = now; changed = true;
 }
 
+// ---------- Track B: quiet heads-up when a NEW card appears that is still waiting (wait / late) ----------
+// v39.16 (Mark 9 Dec): low priority (no sound), one per card; the loud alert still comes when it turns 'go'.
+st.hu = st.hu || {};
+for (const e of R.plans) {
+  if (bStop || !(e.vk === 'wait' || e.vk === 'late') || !isFinite(e.entry)) continue;
+  const slot = e.slot + ':' + e.T, prev = st.hu[slot];
+  if (prev && (prev.k === e.key || (Math.abs(prev.e - e.entry) < 300 && now - prev.t < 3 * 36e5))) continue;
+  const L = e.T > 0;
+  const title = '📋 การ์ดใหม่ · ไม้ ' + e.slot + ' ' + (L ? '▲ LONG' : '▼ SHORT') + (e.ctr ? ' สวนเทรนด์' : '') + ' · ' + vkTxt[e.vk];
+  const lines = [
+    (e.grid ? 'ตั้ง Limit ' + (L ? 'Buy ' : 'Sell ') : 'รอเข้าแถว ') + fmt(e.entry) + ' · SL ' + fmt(e.SL) + ' · TP ' + fmt(e.TP) + (isFinite(e.netR) ? ' (ได้:เสีย ' + e.netR.toFixed(1) + ':1)' : ''),
+    strip(e.vt || ''),
+    'ราคาตอนนี้ ' + fmt(R.px) + ' · ' + melTime(now) + ' (เมลเบิร์น)',
+    'ยังไม่ต้องเข้า · บอทจะเด้งดังอีกครั้งเมื่อการ์ดนี้ "เข้าได้"',
+    srcLine];
+  await push(title, lines.filter(Boolean).join('\n'), 2, ['clipboard']);
+  st.hu[slot] = { k: e.key, e: Math.round(e.entry), t: now }; changed = true;
+}
+
 // ---------- Track A: SMA 10/40 new cross (dashboard's own notifyOnce key) ----------
 for (const n of R.N.filter(x => x.k.startsWith('sma:'))) {
   if (st.fired[n.k]) continue;

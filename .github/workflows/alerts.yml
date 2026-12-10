@@ -44,6 +44,12 @@ jobs:
         run: |
           git config user.name "btc-bot"
           git config user.email "btc-bot@users.noreply.github.com"
+          if [ "$GITHUB_REF_NAME" = "v3918-test" ]; then
+            echo "== DRY test run 1 (TEST_GO=1) =="; DRY_RUN=1 TEST_GO=1 STATE_FILE=/tmp/s.json node bot/run.mjs
+            echo "== state after run 1 =="; cat /tmp/s.json | head -c 3000; echo
+            echo "== DRY test run 2 (same state, TEST_GO=2) =="; DRY_RUN=1 TEST_GO=2 STATE_FILE=/tmp/s.json node bot/run.mjs
+            exit 0
+          fi
           end=$(( $(date +%s) + 340*60 ))
           while :; do
             timeout 240 node bot/run.mjs || echo "bot run failed (will retry next round)"

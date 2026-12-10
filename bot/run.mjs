@@ -124,7 +124,7 @@ try {
     return { px: S.px, N, plans, side, alt, fav: LAB.fav, box: LAB.box ? { kind: LAB.box.kind, D: LAB.box.D, U: LAB.box.U } : null,
       fc: { dir: fc.dir, target: fc.target, why: fc.why }, dirD: o ? o.dirD : null, dir4: o ? o.dir4 : null, wc: o && o.wc ? o.wc.txt : '',
       smTitle: (document.getElementById('sm_title') || {}).textContent || '', lastDaily: lastD ? lastD.t : null,
-      k15: (S.k['15m'] || []).slice(-1)[0]?.t };
+      k15: (S.k['15m'] || []).slice(-1)[0]?.t, title: (document.getElementById('b_title') || {}).textContent || '' };
   });
 } catch (e) {
   console.error('dashboard run failed', e);
@@ -136,7 +136,7 @@ try {
 }
 await browser.close();
 if (DRY && process.env.TEST_GO) { const e = R.plans[+process.env.TEST_GO - 1]; if (e) e.vk = 'go'; R.N.push({ k: 'sma:test:1', t: '▲ SMA 10/40 → LONG', b: 'แท่งรายวันปิด 1 · SL 2 · 0.001 BTC 5x · ถามก่อนเปิดออเดอร์' }); }
-console.log(JSON.stringify({ src: SRC, px: R.px, fav: R.fav, box: R.box, fc: R.fc, dirD: R.dirD, plans: R.plans, notes: R.N, sma: R.smTitle }, null, 1));
+console.log(JSON.stringify({ src: SRC, px: R.px, fav: R.fav, box: R.box, fc: R.fc, dirD: R.dirD, plans: R.plans, notes: R.N, sma: R.smTitle, title: R.title }, null, 1));
 
 const srcLine = SRC === 'spot' ? '⚠ ใช้ราคา Spot (เซิร์ฟเวอร์ดึง Futures ไม่ได้) ตัวเลขอาจต่างจากแดชบอร์ด ~$10–50 เช็กแดชบอร์ดก่อนเข้า' : '';
 const vkTxt = { go: 'เข้าได้', wait: 'รอ/ตั้งรอได้', late: 'ไม่ทันแล้ว', no: 'ยังไม่เข้า', off: 'ไม่เล่น' };
@@ -179,6 +179,11 @@ for (const e of R.plans) {
   if (e.vk !== 'go' || bStop) continue;
   const key = 'bgo:' + e.key;
   if (st.fired[key]) continue;
+  // v39.18 (Mark 10 Dec): grid card keys change when the 1H box edges move, so the same trade re-alerted every hour.
+  // One loud alert per card slot + side: skip if we alerted it < 6h ago and the entry moved < 300.
+  st.go = st.go || {};
+  const gs = e.slot + ':' + e.T, pg = st.go[gs];
+  if (pg && now - pg.t < 6 * 36e5 && Math.abs(pg.e - e.entry) < 300) { console.log('skip repeat go', key, 'same as', pg.k); st.fired[key] = now; changed = true; continue; }
   const T = e.T, L = T > 0, other = R.plans.find(x => x !== e);
   const title = (L ? '▲ B LONG' : '▼ B SHORT') + ' · ไม้ ' + e.slot + (e.ctr ? ' สวนเทรนด์' : '') + (e.grid ? ' (กรอบ)' : '') + ' เข้าได้';
   const lines = [
@@ -196,7 +201,7 @@ for (const e of R.plans) {
     'B ยังไม่ผ่าน backtest · Mark กดเอง ตั้ง SL พร้อมเปิด',
     srcLine];
   await push(title, lines.filter(Boolean).join('\n'), 5, [L ? 'green_circle' : 'red_circle'], tapActions(e.key));
-  st.fired[key] = now; st.lastSide = st.lastSide || {}; st.lastSide[T] = now; changed = true;
+  st.fired[key] = now; st.lastSide = st.lastSide || {}; st.lastSide[T] = now; st.go[gs] = { k: e.key, e: Math.round(e.entry), t: now }; changed = true;
 }
 
 // ---------- Track B: quiet heads-up when a NEW card appears that is still waiting (wait / late) ----------

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BTC · A ถือยาว + B ระยะสั้น · v39.19</title>
+<title>BTC · A ถือยาว + B ระยะสั้น · v39.20</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap');
 :root{--bg:#0a0a0a;--ink:#d8d8d8;--ink2:#9a9a9a;--ink3:#6a6a6a;--line:#262626;--surf:#101010;--surf2:#171717;
@@ -261,7 +261,7 @@ details.oldsr{border:1px dashed var(--line);padding:10px 14px;margin-top:6px}det
 
 <div class="wrap" id="wrap" style="display:none">
 <header>
-  <h1>BTC Futures · A ถือยาว + B ระยะสั้น <span style="font-size:12px;color:#FFB547;border:1px solid #FFB547;padding:1px 6px;vertical-align:middle">v39.19 · 10 ธ.ค. 22:30</span></h1>
+  <h1>BTC Futures · A ถือยาว + B ระยะสั้น <span style="font-size:12px;color:#FFB547;border:1px solid #FFB547;padding:1px 6px;vertical-align:middle">v39.20 · 12 ธ.ค. 16:45</span></h1>
   <span class="ver">v38</span>
   <span class="hpx"><b id="px">–</b> <span id="chg">–</span> <span class="lbl">24 ชม.</span></span>
   <div class="right"><span class="acctb" id="acctBadge">บัญชี Binance: ยังไม่เชื่อม</span><span><span class="dot" id="dot"></span><span id="stat">กำลังโหลด…</span></span>
@@ -1542,8 +1542,8 @@ function labRender(){try{if(!$('bHero'))return;const o=labBase(),lim=labLimits()
     `<div class="fc ${fc.dir>0?'long':'short'}"><div class="k">คาดการณ์ขาถัดไป</div><div class="v"><span class="${fc.dir>0?'up':'down'}">${fc.dir>0?'▲ ขึ้น':'▼ ลง'}ไปแถว ${fmt(fc.target)}</span> <span class="lbl">(${dT>=0?'+':'−'}${fmt(Math.abs(dT))})</span></div><div class="lbl">${fc.why}${fc.zone?' · โซนพัก '+fmt(Math.min(...fc.zone))+' – '+fmt(Math.max(...fc.zone)):''}${fc.target2?' · เป้าที่สอง '+fmt(fc.target2):''}</div><div class="lbl">โอกาสไปทางนี้ก่อน (จากอดีต) <b>${pr}</b>${pU!=null&&(fc.dir>0?pU:1-pU)<0.4?' <span class="warn">· สถิติไม่เห็นด้วย ใช้ไม้เล็ก/รอยืนยัน</span>':''} · ${fc.invTxt}</div></div>`;
   /* 2) ด่านที่จำเป็น */
   const rr=(ok,t)=>`<div class="ackr"><i class="${ok?'y':ok===null?'q':'n'}">${ok?'✓':ok===null?'…':'✕'}</i><span>${t}</span></div>`,out=[],tks=[];
-  const PL48=b47Plans(o,E1,WV);
-  for(const e0 of PL48){const e=b47Fix(e0.e),T=e0.T,L=T>0;
+  const PL48=b47Plans(o,E1,WV);LAB.pl48=[];
+  for(const e0 of PL48){const e=b47Fix(e0.e),T=e0.T,L=T>0;LAB.pl48.push({e,T});
     if(!e){out.push(`<div class="cbox ${L?'long':'short'} dimc"><h4><b class="${L?'up':'down'}">${L?'▲ LONG':'▼ SHORT'}</b></h4><div class="lbl">ข้อมูลยังไม่พอ</div></div>`);continue;}
     const off=false;
     out.push(`<div class="cbox ${L?'long':'short'} ${e.vk==='go'?'go':''} ${e===LAB.plan||e.vk==='go'?'fav':'dimc'} st-${e.vk}"><div class="b47h">${e0.h}</div><h4><b class="${L?'up':'down'}">${L?'▲ LONG':'▼ SHORT'} <span class="ktag ${e.kind?e.kind.c:''}">${e.kind?'ไม้ '+e.kind.k:''}</span></b><span>ผ่าน ${e.checks.filter(c=>c[1]).length}/${e.checks.length}</span></h4>`+
@@ -1638,10 +1638,10 @@ function b39Render(o,EV){const el=$('b_prev');if(!el)return;const now=Date.now()
       else if(v.res==='sl'){b='จบ ✕ SL';bc='sl';det=`โดน SL ${v.rt?tf(v.rt):''} · ${nx(sg.T)}`+b47Hyp(sg,o,'ถ้าเข้าไม้นี้');}
       else if(false&&HH&&(HH.L?1:-1)===sg.T&&(!HH.ot||HH.ot/1000>=sg.t-2*3600)){hUsed=1;b='เข้าจริง ✓';bc='ok';det=`คุณเข้าจริงใน Binance ${HH.ot?b52T(HH.ot/1000)+' ':''}ราคา ${fmt(HH.entry)} · ${HH.q} BTC · ยังถืออยู่ ตอนนี้ <b class="${HH.pnl>=0?'up':'down'}">${HH.pnl>=0?'+':'−'}${fmt(Math.abs(HH.pnl),2)} USDT</b> (ดูกล่อง "ไม้ที่ถืออยู่")`;}
       else if(v.catch&&HH&&(HH.L?1:-1)===sg.T){b='ถืออยู่แล้ว';bc='ok';det=`คุณมี ${Lg?'LONG':'SHORT'} อยู่ใน Binance แล้ว (เข้า ${fmt(b49Held().entry)}) · ไม่ต้องเข้าซ้ำ`;}
-      else if(v.catch){const lt=b53Late(sg,o.px),bw=b57Block();if(bw)lt.ok=false;sg._late=lt;if(bw&&lt.r>=B_RMIN){b='ตามกฎ: หยุด';bc='late';det=`ราคายังเข้าทัน (ได้:เสีย ${rr1(lt.r)} : 1) แต่${bw} · ตามกฎไม่เข้าเพิ่ม`;}else if(lt.ok){b='ยังเข้าทัน';bc='ok';det=b53Tk(lt);}else{b='ไม่คุ้มแล้ว';bc='late';det=`ราคาตอนนี้ ${fmt(o.px)} ถ้าเข้าตอนนี้ (SL ${fmt(sg.SL)} · TP ${fmt(sg.TP)} เดิม) ได้:เสีย เหลือ ${rr1(lt.r)} : 1 ต่ำกว่า 1.4 · ไม่ไล่ · ${nx(sg.T)}`;}}
+      else if(v.catch){const lt=b53Late(sg,o.px),bw=b57Block();if(bw)lt.ok=false;sg._late=lt;if(bw&&lt.r>=B_RMIN){b='ตามกฎ: หยุด';bc='late';det=`ราคายังเข้าทัน (ได้:เสีย ${rr1(lt.r)} : 1) แต่${bw} · ตามกฎไม่เข้าเพิ่ม`;}else if(lt.ok&&b65Conf(sg)){const cf=b65Conf(sg);lt.ok=false;b='ไม่เข้า';bc='late';det=`การ์ดไม้ ${sg.k} ${sg.T>0?'LONG':'SHORT'} ตอนนี้บอกว่า "${cf.vt||'ยังไม่เข้า'}" จึงไม่เข้าตามไม้นี้ (กันหัวการ์ดกับการ์ดขัดกัน)`;}else if(lt.ok){b='ยังเข้าทัน';bc='ok';det=b53Tk(lt);}else{b='ไม่คุ้มแล้ว';bc='late';det=`ราคาตอนนี้ ${fmt(o.px)} ถ้าเข้าตอนนี้ (SL ${fmt(sg.SL)} · TP ${fmt(sg.TP)} เดิม) ได้:เสีย เหลือ ${rr1(lt.r)} : 1 ต่ำกว่า 1.4 · ไม่ไล่ · ${nx(sg.T)}`;}}
       else{b='ไม่ทันแล้ว';bc='late';det=`เลยมา ${Math.round(v.prog*100)}% ของทางไป TP · ไม่ไล่ · ${nx(sg.T)}`+b47Hyp(sg,o,'ถ้าเข้าตอนนั้น');}}
-    sg._b=b;sg._bc=bc;sg._det=det;
-    return `<div class="pv2"><span class="bdg ${bc}">${b}<!--U${L.indexOf(sg)}--></span><b class="${Lg?'up':'down'}">${Lg?'▲ LONG':'▼ SHORT'}</b><span class="ktag k${sg.k}">ไม้ ${sg.k}</span>${sg.src==='live'?'<span class="lbl">จอขึ้นจริง</span>':''}`+
+    sg._b=b;sg._bc=bc;sg._det=det;if(sg._late)b65Keep(sg);
+    return `<div class="pv2"><span class="bdg ${bc}">${b}<!--U${L.indexOf(sg)}--></span><b class="${Lg?'up':'down'}">${Lg?'▲ LONG':'▼ SHORT'}</b><span class="ktag k${sg.k}">ไม้ ${sg.k}</span>${sg.src==='live'?'<span class="lbl">จอขึ้นจริง</span>':sg.src==='late'?'<span class="lbl">บันทึกไว้</span>':''}`+
       (sg.nosig?`<span>ขาเริ่ม <b>${fmt(sg.from)}</b></span>`:`<span>เข้า <b>${fmt(sg.entry)}</b></span>${v.res==='tp'||v.res==='sl'?'':`<span>ตอนนี้ <b class="${v.mv>=0?'up':'down'}">${v.mv>=0?'+':'−'}${fmt(Math.abs(v.mv))}</b></span>`}<span class="lbl">SL ${fmt(sg.SL)} · TP ${fmt(sg.TP)}</span>`)+
       `<span class="lbl">${tf(sg.t)} · ${ago(sg.t)}</span><div class="pvd ${bc}">${det}</div></div>`;});
   TR.forEach(g=>{g._m=b58Match(g.dir,g.t0/1000,g.ein,NaN,NaN,g.ex,L);g._k=b61Kind(g,g._m,L);});
@@ -2089,6 +2089,13 @@ function b57Hero(o,g,lim,hero,icon){const ch=(t,c)=>`<span class="chip ${c||''}"
   if(!g&&late&&late._late.ok){const lt=late._late,L=lt.s>0;set(L,`ยังเข้าทัน → ${side(L)} <span class="lbl">ตามไม้ ${late.k} ที่ขึ้นเมื่อ ${b52T(late.t)}</span>`,L?'long':'short');
     return ch(`เข้า (ตอนนี้) ${fmt(lt.px)}`)+ch(`SL ${fmt(lt.SL)}`)+ch(`TP ${fmt(lt.TP)}`)+ch(`ได้:เสีย ${rr1(lt.r)} : 1`,'ok')+(lt.lim?ch(`เข้าได้ถึง ${L?'ไม่สูงกว่า':'ไม่ต่ำกว่า'} ${fmt(lt.lim)}`):'');}
   return null;}
+
+/* v39.20 (12 ธ.ค. Mark): ไม้ก่อนหน้าที่จอเคยแสดงต้องไม่หายเมื่อคลื่นถูกวาดใหม่ + "ยังเข้าทัน" ห้ามขัดกับการ์ดไม้เดียวกันที่บอกไม่เข้า (12 ธ.ค. 07:15 SHORT หายหลังโดน SL) */
+function b65Conf(sg){try{const c=(LAB.pl48||[])[(+sg.k||2)-1];if(c&&c.e&&c.T===sg.T&&['no','off'].includes(c.e.vk))return c.e;}catch(e){}return null;}
+function b65Keep(sg){try{if(!sg||sg.src!=='recon'||sg.nosig)return;let a=JSON.parse(localStorage.getItem(B39K)||'[]')||[];
+  if(a.some(x=>x.key===sg.key||(x.T===sg.T&&Math.abs(x.entry-sg.entry)<300&&Math.abs(x.t-sg.t)<3*3600)))return;
+  a.push({key:sg.key,T:sg.T,k:sg.k,t:sg.t,entry:Math.round(sg.entry),SL:Math.round(sg.SL),TP:Math.round(sg.TP),src:'late',from:sg.from});
+  localStorage.setItem(B39K,JSON.stringify(a.slice(-20)));}catch(e){}}
 
 /* v39.19 (10 ธ.ค. Mark): ไม้ 1 ตอนกรอบ 1H 3 วัน = ข้อมูลเท่านั้น (backtest 2020–26 ขาดทุนทุกปี แม้ไม่คิดค่าเทรด) · กรอบที่จริงเป็นขาแรงขาเดียว บอกตามจริง ไม่เรียกว่าออกข้าง */
 function b64Lbl(box){try{if(box&&box.strong)return `4H ไม่มีทิศ · 3 วันนี้เป็นขา${box.legDir>0?'ขึ้น':'ลง'}แรงขาเดียว (ไม่ใช่ออกข้างจริง)`;}catch(e){}return 'ออกข้าง';}

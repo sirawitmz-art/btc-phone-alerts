@@ -234,8 +234,9 @@ for (const n of R.N.filter(x => x.k.startsWith('sma:'))) {
 const hourMel = +new Date(now).toLocaleString('en-US', { timeZone: TZ, hour: '2-digit', hour12: false });
 const day = new Date(now).toLocaleDateString('en-CA', { timeZone: TZ });
 if (FORCE || (hourMel >= 8 && hourMel < 11 && st.daily !== day)) {
-  const sd = e => 'ไม้ ' + e.slot + ' ' + (e.T > 0 ? '▲ LONG' : '▼ SHORT') + ': ' + vkTxt[e.vk] + ' · เข้า ' + fmt(e.entry) + ' SL ' + fmt(e.SL) + ' TP ' + fmt(e.TP);
+  const sd = e => 'ไม้ ' + e.slot + ' ' + (e.T > 0 ? '▲ LONG' : '▼ SHORT') + ': ' + vkTxt[e.vk] + (e.vk === 'go' ? ' · เข้า ' : ' · (ถ้าครบเงื่อนไข) เข้า ') + fmt(e.entry) + ' SL ' + fmt(e.SL) + ' TP ' + fmt(e.TP);
   const msg = [
+    'ℹ สรุปข้อมูลเท่านั้น ไม่ใช่สัญญาณเข้า · เข้าเฉพาะตอนมีแจ้งเตือนดัง "เข้าได้"',
     'ราคา ' + fmt(R.px) + ' · ' + melTime(now),
     R.box ? 'ภาพใหญ่: ออกข้าง ' + R.box.kind + ' ' + fmt(R.box.D) + '–' + fmt(R.box.U) : 'รายวัน ' + (R.dirD > 0 ? 'ขึ้น' : R.dirD < 0 ? 'ลง' : 'ออกข้าง') + ' · 4H ' + (R.dir4 > 0 ? 'ขึ้น' : R.dir4 < 0 ? 'ลง' : 'ออกข้าง'),
     R.fc && R.fc.target ? 'ขาถัดไป: ' + (R.fc.dir > 0 ? '▲ ขึ้น' : '▼ ลง') + 'ไปแถว ' + fmt(R.fc.target) : '',

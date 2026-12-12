@@ -234,7 +234,7 @@ for (const n of R.N.filter(x => x.k.startsWith('sma:'))) {
 const hourMel = +new Date(now).toLocaleString('en-US', { timeZone: TZ, hour: '2-digit', hour12: false });
 const day = new Date(now).toLocaleDateString('en-CA', { timeZone: TZ });
 if (FORCE || (hourMel >= 8 && hourMel < 11 && st.daily !== day)) {
-  const sd = e => 'ไม้ ' + e.slot + ' ' + (e.T > 0 ? '▲ LONG' : '▼ SHORT') + ': ' + vkTxt[e.vk] + (e.vk === 'go' ? ' · เข้า ' : ' · (ถ้าครบเงื่อนไข) เข้า ') + fmt(e.entry) + ' SL ' + fmt(e.SL) + ' TP ' + fmt(e.TP);
+  const sd = e => e.vk === 'off' && e.slot === 2 ? 'ไม้ 2: ไม่มีใบสั่ง (ยังไม่มีวิธีระหว่างวันที่ผ่าน backtest)' : 'ไม้ ' + e.slot + ' ' + (e.T > 0 ? '▲ LONG' : '▼ SHORT') + ': ' + vkTxt[e.vk] + (e.vk === 'go' ? ' · เข้า ' : ' · (ถ้าครบเงื่อนไข) เข้า ') + fmt(e.entry) + ' SL ' + fmt(e.SL) + ' TP ' + fmt(e.TP);
   const msg = [
     'ℹ สรุปข้อมูลเท่านั้น ไม่ใช่สัญญาณเข้า · เข้าเฉพาะตอนมีแจ้งเตือนดัง "เข้าได้"',
     'ราคา ' + fmt(R.px) + ' · ' + melTime(now),

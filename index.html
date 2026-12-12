@@ -261,7 +261,7 @@ details.oldsr{border:1px dashed var(--line);padding:10px 14px;margin-top:6px}det
 
 <div class="wrap" id="wrap" style="display:none">
 <header>
-  <h1>BTC Futures · A ถือยาว + B ระยะสั้น <span style="font-size:12px;color:#FFB547;border:1px solid #FFB547;padding:1px 6px;vertical-align:middle">v39.20 · 12 ธ.ค. 16:45</span></h1>
+  <h1>BTC Futures · A ถือยาว + B ระยะสั้น <span style="font-size:12px;color:#FFB547;border:1px solid #FFB547;padding:1px 6px;vertical-align:middle">v39.21 · 12 ธ.ค. 17:45</span></h1>
   <span class="ver">v38</span>
   <span class="hpx"><b id="px">–</b> <span id="chg">–</span> <span class="lbl">24 ชม.</span></span>
   <div class="right"><span class="acctb" id="acctBadge">บัญชี Binance: ยังไม่เชื่อม</span><span><span class="dot" id="dot"></span><span id="stat">กำลังโหลด…</span></span>
@@ -302,6 +302,13 @@ details.oldsr{border:1px dashed var(--line);padding:10px 14px;margin-top:6px}det
     </div>
     <div class="labtf" id="b_tf"></div>
     <div class="cond" id="b_cond"></div>
+  </section>
+  <section class="card c12" id="b66">
+    <h2>B · อ่านกราฟ <span class="sub">คลื่น 2 ระดับ · กรอบทุก TF · แท่งเทียนทุก TF · เป็นข้อมูล ไม่ใช่สัญญาณเข้า</span></h2>
+    <div class="b66s"><h3>⓪ อ่านตลาดวันนี้ <span class="b66t warn">อ้างอิงคลังความรู้ FB/IG</span></h3><div id="b67" class="lbl">กำลังคำนวณ…</div></div>
+    <div class="b66s"><h3>① คลื่น 2 ระดับ</h3><div id="b66w" class="lbl">กำลังคำนวณ…</div></div>
+    <div class="b66g"><div class="b66s"><h3>② กรอบ / สามเหลี่ยม ทุก TF <span class="b66t warn">ข้อมูลเท่านั้น</span></h3><div id="b66b"></div></div>
+    <div><div class="b66s"><h3>③ แท่งเทียนทุก TF</h3><div id="b66c"></div></div><div class="b66s"><h3>④ ไม้ 2 วันนี้</h3><div id="b66m"></div></div></div></div>
   </section>
 
   <div class="card c12" id="bPrevCard">
@@ -1103,7 +1110,7 @@ function labBase(){const d4=labClosed('4h',14400),d1=labClosed('1h',3600),d30=la
   const dir4=c4[n4]>e50[n4]&&sl4>0?1:c4[n4]<e50[n4]&&sl4<0?-1:0;
   let dirD=0;if(dd&&dd.length>45){const R=smEngine(dd),n=dd.length-1;dirD=R.F[n]>R.S[n]?1:-1;}
   const h=d1.slice(-400),z=zigzag(h,2),px=S.px||h[h.length-1].c,triA=triDetect(d4,px);
-  return {tri:triA&&!triA.broken?triA:null,triB:triA,wc:waveCount(z),dir4,dirD,e50:e50[n4],e50a:e50,d4,d1,h,z,px,d15,d30,b15:{up:labBos(d15,1),dn:labBos(d15,-1)},b30:{up:labBos(d30,1),dn:labBos(d30,-1)}};}
+  return {tri:triA&&!triA.broken?triA:null,triB:triA,wc:b66Wc(waveCount(z)),dir4,dirD,e50:e50[n4],e50a:e50,d4,d1,h,z,px,d15,d30,b15:{up:labBos(d15,1),dn:labBos(d15,-1)},b30:{up:labBos(d30,1),dn:labBos(d30,-1)}};}
 function labPlan(o,T){const P=o.z.P,z=o.z,h=o.h,px=o.px,s=T;if(P.length<4)return null;
   const last=P[P.length-1],prev=P[P.length-2],prev2=P[P.length-3],withT=z.dir===T;
   const b15=T>0?o.b15.up:o.b15.dn,b30=T>0?o.b30.up:o.b30.dn,bosNow=!!(b15.recent||b30.recent);
@@ -1528,7 +1535,7 @@ function labRender(){try{if(!$('bHero'))return;const o=labBase(),lim=labLimits()
   const E1=o.dirD?(box?gridEval(o,o.dirD,lim,box):trendEval(o,o.dirD,lim)):null,ALT={};if(E1&&box&&box.src==='1h')b64Off(E1);LAB.alt=ALT;/* v38.6 (Mark 2 ธ.ค.): ไม้ 2 เล่นทุกขา wave ทั้งขึ้นและลง · ไม้ 1 ตามเทรนด์รายวัน */
   const vr=e=>e?({go:0,wait:1,late:2,no:3,off:5}[e.vk]??4):9;
   const WV={};LAB.wv=WV;
-  for(const T of [1,-1]){const w=b46Ctr(o,T,waveLegEval(o,T,lim,box,E1&&E1.s===-T?E1:null),box);WV[T]=w;
+  for(const T of [1,-1]){const w=b66Off(b46Ctr(o,T,waveLegEval(o,T,lim,box,E1&&E1.s===-T?E1:null),box));WV[T]=w;
     if(T!==o.dirD||!E1){EV[T]=w;continue;}
     const pick=vr(w)<vr(E1)?w:E1;EV[T]=pick;ALT[T]=pick===w?E1:w;}/* ฝั่งเดียวกันมี 2 แผน → เลือกอันที่พร้อมกว่า · เข้าแค่ไม้เดียว ไม่ซ้อน 0.01 BTC *//* v38.1: ไม้ 2 ตามขา wave เสมอ (ทั้งตอนมีเทรนด์และออกข้าง) */
   const fc=b37Forecast(o,box),st=bStats(o),pU=st&&st.pUp!=null?st.pUp:null;
@@ -2160,6 +2167,177 @@ function b61Mark(rows,L,TR,HH){const on=typeof API!=='undefined'&&API&&API.ok&&A
     if(used.has(sg))return '<span class="u61"> · คุณเข้า</span>';
     const done=!sg.nosig&&(sg._v&&(sg._v.res==='tp'||sg._v.res==='sl'||!sg._v.catch));
     return done?'<span class="u61"> · คุณไม่ได้เข้า</span>':'';}));}
+
+/* v39.21 (12 ธ.ค. Mark เลือกการ์ด): อ่านกราฟ B ใหม่
+   ① คลื่น 2 ระดับ (4H ใหญ่ + 1H ย่อย) แทนการนับวนรอบเดิม
+   ② กรอบ/สามเหลี่ยม ทุก TF (5m 15m 1H 4H) = ข้อมูลเท่านั้น (backtest 12 ธ.ค. 32 แบบไม่ผ่าน)
+   ③ แท่งเทียนทุก TF + อยู่ตรงไหน + เคยถูกบน BTC กี่ %
+   ④ ไม้ 2 ไม่มีใบสั่ง (replay 1–12 ธ.ค. การ์ดไม้ 2 แพ้เกือบทั้งหมด + ไม่มีแบบไหนผ่าน backtest) */
+const B66={k5:null,t5:0};
+function b66Off(e){if(!e)return e;e.vk='off';e.b66=1;e.vt='ไม่มีใบสั่ง: ไม้ 2 ระหว่างวันยังไม่มีวิธีที่ผ่าน backtest (12 ธ.ค.) · ดูกรอบ/คลื่น/แท่งเทียนด้านล่างเป็นข้อมูล';return e;}
+async function b66Tick5(){try{if(Date.now()-B66.t5<55e3&&B66.k5)return;B66.t5=Date.now();B66.k5=await kl('5m',400);S.k['5m']=B66.k5;}catch(e){}}
+function b66Closed(tf){const sec={'5m':300,'15m':900,'30m':1800,'1h':3600,'4h':14400,'1d':86400}[tf];if(tf==='1d')return smClosed();if(tf==='5m'){const a=B66.k5;if(!a)return null;const now=Date.now()/1000;return a.filter(b=>b.t+sec<=now);}return labClosed(tf,sec);}
+/* ---------- ① คลื่น 2 ระดับ ---------- */
+function b66Imp(P,s,e){/* หา 1-2-3-4-5 ระหว่าง pivot s..e (ทิศ = จาก s ไป e) ตามกฎเหล็ก 4 ข้อ · เลือกแบบที่ขาสั้นสุดยาวที่สุด (สมดุล) */
+  const d=P[e].p<P[s].p?-1:1,ext=k=>d*P[k].p,cor=k=>-d*P[k].p;let best=null;
+  const ends=[],cors=[];for(let k=s+1;k<e;k++){if((d<0&&P[k].type==='L')||(d>0&&P[k].type==='H'))ends.push(k);else cors.push(k);}
+  for(const i1 of ends)for(const i3 of ends){if(i3<=i1)continue;
+    let i2=-1;for(const k of cors)if(k>i1&&k<i3&&(i2<0||cor(k)>cor(i2)))i2=k;if(i2<0)continue;
+    let i4=-1;for(const k of cors)if(k>i3&&k<e&&(i4<0||cor(k)>cor(i4)))i4=k;if(i4<0)continue;
+    let ok=true;for(const k of ends)if(k>s&&k<i2&&ext(k)>ext(i1))ok=false;for(const k of ends)if(k>i2&&k<i4&&ext(k)>ext(i3))ok=false;if(!ok)continue;
+    const p=k=>P[k].p,L1=Math.abs(p(i1)-p(s)),L3=Math.abs(p(i3)-p(i2)),L5=Math.abs(p(e)-p(i4));
+    if(d*(p(i2)-p(s))<=0)continue;/* ขา 2 เกินจุดเริ่ม */ if(d*(p(i3)-p(i1))<=0)continue;/* 3 ไม่ผ่านยอด 1 */
+    if(L3<L1&&L3<L5)continue;/* 3 สั้นสุด */ if(d*(p(i4)-p(i1))<=0)continue;/* 4 ทับ 1 */
+    const sc=Math.min(L1,L3,L5);if(!best||sc>best.sc)best={sc,ix:[s,i1,i2,i3,i4,e],d};}
+  return best;}
+function b66Wave(){const d4=labClosed('4h',14400),d1=labClosed('1h',3600);if(!d4||d4.length<60||!d1||d1.length<120)return null;
+  const z=zigzag(d4,2),P=z.P.slice(1);if(P.length<4)return null;const n=P.length;
+  /* ขาใหญ่ = ขาล่าสุดของกราฟรายวัน (zigzag 2×ATR) แล้วนับคลื่นข้างในด้วยจุดกลับตัว 4H */
+  const dd=smClosed();let s=0,e=n-1;
+  if(dd&&dd.length>60){const zd=zigzag(dd,2).P;if(zd.length>=3){const a=zd[zd.length-2],b=zd[zd.length-1],ta=dd[a.i].t,tb=dd[b.i].t;
+    const near=(q,t,ty)=>{let best=-1;P.forEach((x,k)=>{if(x.type!==ty)return;const tx=d4[x.i].t;if(tx>=t-86400&&tx<t+86400*2&&(best<0||(ty==='H'?x.p>P[best].p:x.p<P[best].p)))best=k;});return best;};
+    const ks=near(a,ta,a.type),ke=near(b,tb,b.type);if(ks>=0&&ke>ks){s=ks;e=ke;}else{const ke2=near(b,tb,b.type);if(ke2>0){e=ke2;s=0;for(let k=0;k<e;k++)if(P[k].type===a.type&&(a.type==='H'?P[k].p>P[s].p||P[s].type!==a.type:P[k].p<P[s].p||P[s].type!==a.type))s=k;}}}}
+  let imp=e-s>=5?b66Imp(P,s,e):null,running=false;
+  /* ขารายวันที่กำลังวิ่ง (ยังไม่ยืนยัน): ถ้านับ 5 ได้ หรือขาที่ยืนยันแล้วนับไม่ได้ → ใช้ขาที่กำลังวิ่ง */
+  {const s2=e,ty=P[s2].type;let e2=-1;for(let k=s2+1;k<n;k++)if(P[k].type!==ty&&(e2<0||(ty==='H'?P[k].p<P[e2].p:P[k].p>P[e2].p)))e2=k;
+   if(e2>0){const i2=e2-s2>=5?b66Imp(P,s2,e2):null;if(i2||!imp){s=s2;e=e2;imp=i2;running=true;}}}
+  const D=P[e].p<P[s].p?-1:1;
+  const T=i=>{const b=d4[i];return b?new Date(b.t*1000).toLocaleDateString('th-TH',{day:'numeric',month:'short'}):'';};
+  const big={s:P[s],e:P[e],dir:D,imp,running,ws:imp?imp.ix.map(k=>P[k].p):null,days:[T(P[s].i),T(P[e].i)]};
+  /* หลังจุดสุดของขาใหญ่: A-B-C แล้วขาใหม่ */
+  const after=P.slice(e+1).concat([{i:z.ext.i,p:z.ext.p,type:z.dir>0?'H':'L',prov:true}]);const legs=[];let prev=P[e];
+  after.forEach((q,k)=>{legs.push({from:prev.p,to:q.p,prov:!!q.prov,lab:k<3?'ABC'[k]:'ขาใหม่ '+(k-2)});prev=q;});
+  /* ถ้า B/C ไปเกินจุดจบขาใหญ่ = ขาใหญ่ยังไม่จบ/นับผิด */
+  const broke=after.some(q=>D<0?q.p<P[e].p:q.p>P[e].p);
+  /* คลื่นย่อย 1H ในขาที่กำลังวิ่ง (ตั้งแต่ pivot 4H ล่าสุด) */
+  const start4=P[n-1],t0=d4[start4.i].t,h=d1,zh=zigzag(h,2),subs=[{p:start4.p}];
+  for(const q of zh.P){if(h[q.i].t>=t0+14400)subs.push({p:q.p});}
+  subs.push({p:zh.ext.p,prov:true});
+  const curDir=z.dir;/* ทิศขา 4H ที่กำลังวิ่ง */
+  return {big,legs,broke,subs,curDir,start4,inv:start4.p};}
+function b66WaveHTML(w){if(!w)return '<div class="lbl">ข้อมูลยังไม่พอ</div>';const b=w.big,dn=b.dir<0,f=x=>fmt(Math.round(x));
+  let h=`<div><b>คลื่นใหญ่ (4H):</b> ขา${dn?'ลง':'ขึ้น'} ${f(b.s.p)} (${b.days[0]}) → ${f(b.e.p)} (${b.days[1]}) `;
+  if(b.imp){h+=`<b>ครบ 5 คลื่น</b> <span class="b66t ok">กฎ Elliott ผ่าน 4/4</span><div class="b66lv">`;
+    b.ws.slice(1).forEach((v,j)=>{h+=`<span>${j+1} → ${f(v)}</span>`;});h+='</div>';}
+  else h+=b.running?`<span class="b66t warn">ขายังวิ่งอยู่ · ยังนับครบ 5 ตามกฎไม่ได้</span>`:`<span class="b66t warn">นับ 5 คลื่นตามกฎไม่ได้</span> อาจเป็นขาพักซับซ้อน (3 คลื่น) · อย่าใช้เป็นเหตุผลเข้าไม้`;
+  h+='</div>';
+  if(w.broke)h+=`<div class="warn">ราคาผ่าน ${f(b.e.p)} ไปแล้ว = ขาใหญ่ยังไม่จบ หรือนับผิด · รอโครงใหม่ชัดก่อน</div>`;
+  else if(w.legs.length){h+=`<div><b>หลังจากนั้น:</b> ${b.imp?'ช่วงปรับฐาน A-B-C '+(dn?'ขึ้น':'ลง'):'ขาต่อๆ มา'}</div><div class="b66lv">`+w.legs.map(l=>`<span class="${l.prov?'on':''}">${b.imp?l.lab:''} ${f(l.from)} → ${f(l.to)}${l.prov?' (กำลังวิ่ง)':''}</span>`).join('')+'</div>';
+    if(b.imp&&w.legs.length>3)h+=`<div class="lbl">A-B-C ครบแล้ว · ขาที่ ${w.legs.length-3} หลังจากนั้นอาจเป็นขาใหญ่รอบใหม่ (ไปทาง${dn?'ลง':'ขึ้น'}เดิมถ้าเป็นขาพักจริง)</div>`;}
+  const sb=w.subs,cd=w.curDir;const nL=sb.length-1;
+  h+=`<div><b>คลื่นย่อย (1H) ในขาที่กำลังวิ่ง</b> (${cd>0?'ขึ้น':'ลง'} จาก ${f(w.start4.p)}): `+sb.slice(1).map((q,k)=>`${k+1}${q.prov?'?':''} ${f(q.p)}`).join(' · ')+
+    (nL>5?` <span class="b66t warn">ขาย่อยเกิน 5 = ซับซ้อน นับไม่ชัด</span>`:nL===5&&!sb[nL].prov?' → ครบ 5 ขาย่อย ระวังกลับตัว':'')+'</div>';
+  h+=`<div class="lbl">ถ้าราคากลับไปผ่าน ${f(w.inv)} (จุดเริ่มขานี้) = นับผิด · Elliott นับได้หลายแบบเสมอ ใช้ดูแผนที่ ไม่ใช่สัญญาณเข้า (backtest ขา wave ไม่ผ่าน)</div>`;return h;}
+/* ---------- ② กรอบ / สามเหลี่ยม ---------- */
+function b66Box(d){if(!d||d.length<80)return null;const z=zigzag(d,1.5),P=z.P.slice(1);if(P.length<4)return {none:'ยังไม่มีจุดกลับตัวพอ'};
+  const L4=P.slice(-4),Hs=L4.filter(q=>q.type==='H'),Ls=L4.filter(q=>q.type==='L');if(Hs.length!==2||Ls.length!==2)return {none:'โครงไม่ครบ'};
+  const n=d.length-1,at=atrW(d)[n],su=(Hs[1].p-Hs[0].p)/(Hs[1].i-Hs[0].i||1),sl=(Ls[1].p-Ls[0].p)/(Ls[1].i-Ls[0].i||1);
+  const U=x=>Hs[1].p+su*(x-Hs[1].i),D=x=>Ls[1].p+sl*(x-Ls[1].i),W0=(Hs[0].p+Hs[1].p)/2-(Ls[0].p+Ls[1].p)/2;if(W0<=0)return {none:'โครงไม่ใช่กรอบ'};
+  const horiz=Math.abs(Hs[1].p-Hs[0].p)<=0.25*W0&&Math.abs(Ls[1].p-Ls[0].p)<=0.25*W0,tri=su<=0&&sl>=0&&!horiz;
+  const lastI=Math.max(...L4.map(q=>q.i)),first=Math.min(...L4.map(q=>q.i));
+  const leg=z.dir>0?'ขึ้น':'ลง';
+  if(!horiz&&!tri)return {none:`ไม่มีกรอบ · ราคาวิ่งเป็นขา (สวิงล่าสุดของ TF นี้: ${leg})`};
+  if(n+1>lastI+1.5*(lastI-first)+1)return {none:'กรอบเก่าเกินไป'};
+  for(let i=lastI+1;i<=n;i++)if(d[i].c>U(i)||d[i].c<D(i))return {none:`กรอบพังแล้ว (แท่งปิด${d[i].c>U(i)?'เหนือขอบบน':'ใต้ขอบล่าง'})`,brk:d[i].c>U(i)?1:-1};
+  const u=U(n+1),dd=D(n+1),W=u-dd,px=S.px||d[n].c;
+  const kind=horiz?'กรอบตรง':'สามเหลี่ยม',thin=W<4*0.0018*px,wide=W>8*at,small=W<2*at;
+  return {U:u,D:dd,W,kind,thin,wide,small,pos:(px-dd)/W,pts:L4,su,sl,Uf:U,Df:D,n,at};}
+function b66BoxRow(tf,lab){const d=b66Closed(tf);const b=b66Box(d);if(!b)return `<tr><td>${lab}</td><td colspan="3" class="lbl">ข้อมูลยังไม่พอ</td></tr>`;
+  if(b.none)return `<tr><td>${lab}</td><td>${b.none}</td><td>–</td><td>–</td></tr>`;
+  const p=Math.round(b.pos*100),f=x=>fmt(Math.round(x));let st=b.thin?`แคบเกิน: กว้าง ${f(b.W)} &lt; ค่าเทรด×4 (≈${f(4*0.0018*(S.px||b.U))})`:p<0||p>100?(p<0?'หลุดขอบล่าง (รอแท่งปิด)':'ทะลุขอบบน (รอแท่งปิด)'):p<=20?'<span class="up">ใกล้ขอบล่าง</span>':p>=80?'<span class="down">ใกล้ขอบบน</span>':'กลางกรอบ · ยังไม่ใกล้ขอบ';
+  return `<tr><td>${lab}</td><td><b>${b.kind} ${f(b.D)} – ${f(b.U)}</b> · แตะบน 2 ล่าง 2</td><td>${p}%</td><td>${st}</td></tr>`;}
+function b66Chart(){/* กราฟเล็ก: TF ใหญ่สุดที่มีกรอบ ไม่งั้น 1H */
+  let tf='1h',b=null;for(const t of ['4h','1h','15m','5m']){const x=b66Box(b66Closed(t));if(x&&!x.none&&!x.thin){tf=t;b=x;break;}}
+  const d=b66Closed(tf);if(!d||d.length<20)return '';const N=Math.min(110,d.length),o=d.length-N,a=d.slice(o);
+  const W=760,H=300,L=56,R=8,T=12,B=20;let lo=Math.min(...a.map(x=>x.l)),hi=Math.max(...a.map(x=>x.h));if(b){lo=Math.min(lo,b.D);hi=Math.max(hi,b.U);}const pad=(hi-lo)*0.06;lo-=pad;hi+=pad;
+  const X=i=>L+(i-o+0.5)*(W-L-R)/(N+8),Y=p=>T+(hi-p)/(hi-lo)*(H-T-B),cw=(W-L-R)/(N+8)*0.62;let s='';
+  const st=Math.pow(10,Math.floor(Math.log10((hi-lo)/4))),step=[1,2,5,10].map(k=>k*st).find(v=>(hi-lo)/v<=6)||st*10;
+  for(let p=Math.ceil(lo/step)*step;p<hi;p+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(p)}" y2="${Y(p)}" stroke="#222"/><text x="${L-4}" y="${Y(p)+4}" font-size="10" fill="#777" text-anchor="end">${fmt(p)}</text>`;
+  a.forEach((k,j)=>{const i=o+j,c=k.c>=k.o?'#39D98A':'#FF5F56';s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(k.h)}" y2="${Y(k.l)}" stroke="${c}"/><rect x="${X(i)-cw/2}" y="${Y(Math.max(k.o,k.c))}" width="${cw}" height="${Math.max(1,Math.abs(Y(k.o)-Y(k.c)))}" fill="${c}"/>`;});
+  if(b){const x0=Math.max(o,Math.min(...b.pts.map(q=>q.i))-3),x1=b.n+7;
+    s+=`<line x1="${X(x0)}" y1="${Y(b.Uf(x0))}" x2="${X(x1)}" y2="${Y(b.Uf(x1))}" stroke="#B48CFF" stroke-width="2.5"/><line x1="${X(x0)}" y1="${Y(b.Df(x0))}" x2="${X(x1)}" y2="${Y(b.Df(x1))}" stroke="#B48CFF" stroke-width="2.5"/>`;
+    const m=(b.U+b.D)/2;s+=`<line x1="${X(x0)}" x2="${X(x1)}" y1="${Y(m)}" y2="${Y(m)}" stroke="#B48CFF" stroke-dasharray="4 4"/>`;
+    b.pts.forEach(q=>{if(q.i>=o)s+=`<circle cx="${X(q.i)}" cy="${Y(q.p)}" r="5" fill="none" stroke="#B48CFF" stroke-width="2"/>`;});
+    s+=`<text x="${W-R-2}" y="${Y(b.U)-6}" font-size="11" fill="#B48CFF" text-anchor="end">ขอบบน ${fmt(Math.round(b.U))}</text><text x="${W-R-2}" y="${Y(b.D)+15}" font-size="11" fill="#B48CFF" text-anchor="end">ขอบล่าง ${fmt(Math.round(b.D))}</text>`;}
+  const px=S.px;if(px&&px>lo&&px<hi)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(px)}" y2="${Y(px)}" stroke="#FFB547" stroke-dasharray="2 3"/><text x="${L+4}" y="${Y(px)-4}" font-size="11" fill="#FFB547">ตอนนี้ ${fmt(Math.round(px))}</text>`;
+  return `<div class="lbl">กราฟ ${tf.toUpperCase()} ${b?'· เส้นม่วงลากผ่านจุดกลับตัวจริง 2 ครั้งต่อขอบ':'· ตอนนี้ไม่มีกรอบใน TF ไหนเลย'}</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block" font-family="IBM Plex Mono,IBM Plex Sans Thai,monospace">${s}</svg>`;}
+/* ---------- ③ แท่งเทียน ---------- */
+const B66P={hammer:['Hammer (ไส้ล่างยาว)','51%','53–55% ถ้าอยู่ที่ก้น'],star:['Shooting star (ไส้บนยาว)','–','51–53% ถ้าอยู่ที่ยอด'],bue:['Bullish engulfing','–','53–56% ถ้าอยู่ที่ก้น'],bee:['Bearish engulfing','44–47%','แย่กว่าสุ่ม'],doji:['Doji','49–50%','ลังเล ไม่บอกทิศ'],mar:['Marubozu','46–55%','ไม่ชัด'],ms:['Morning star','50–57%','ตัวอย่างน้อย'],es:['Evening star','46–47%','แย่กว่าสุ่ม']};
+function b66Candle(d){if(!d||d.length<25)return null;const n=d.length-1,k=d[n],p=d[n-1],p2=d[n-2],r=k.h-k.l||1e-9,b=Math.abs(k.c-k.o),lw=Math.min(k.o,k.c)-k.l,uw=k.h-Math.max(k.o,k.c),at=atrW(d)[n];
+  let t=null;const g=k.c>k.o;
+  const pb=Math.abs(p2.c-p2.o);if(Math.abs(p.c-p.o)<0.3*pb&&pb>0.6*at){if(p2.c<p2.o&&g&&k.c>(p2.o+p2.c)/2)t='ms';if(p2.c>p2.o&&!g&&k.c<(p2.o+p2.c)/2)t='es';}
+  if(!t){if(b<=0.1*r)t='doji';else if(lw>=2*b&&uw<=b)t='hammer';else if(uw>=2*b&&lw<=b)t='star';else if(g&&p.c<p.o&&k.c>=p.o&&k.o<=p.c)t='bue';else if(!g&&p.c>p.o&&k.c<=p.o&&k.o>=p.c)t='bee';else if(b>=0.85*r&&r>=0.8*at)t='mar';}
+  const w=d.slice(-20),atLo=k.l<=Math.min(...w.map(x=>x.l)),atHi=k.h>=Math.max(...w.map(x=>x.h));
+  return {t,g,big:r>=0.8*at,atLo,atHi,close3:g?(k.c-k.l)/r>=2/3:(k.h-k.c)/r>=2/3,k};}
+function b66CandleRow(tf,lab,box){const d=b66Closed(tf),c=b66Candle(d);if(!c)return `<tr><td>${lab}</td><td colspan="3" class="lbl">ข้อมูลยังไม่พอ</td></tr>`;
+  let where=c.atLo?'ต่ำสุด 20 แท่ง':c.atHi?'สูงสุด 20 แท่ง':'';
+  if(box&&!box.none){const p=(c.k.c-box.D)/box.W;where+=(where?' · ':'')+(p<=0.2?'ขอบล่างกรอบ':p>=0.8?'ขอบบนกรอบ':'กลางกรอบ');}
+  if(!where)where='กลางทาง';
+  if(!c.t)return `<tr><td>${lab}</td><td>${c.g?'เขียว':'แดง'}ธรรมดา</td><td>${where}</td><td class="lbl">– ไม่มีรูปแบบ</td></tr>`;
+  const P=B66P[c.t],mid=where==='กลางทาง'||/กลางกรอบ/.test(where)&&!c.atLo&&!c.atHi;
+  const bull=c.t==='hammer'||c.t==='bue'||c.t==='ms'||(c.t==='mar'&&c.g),bear=c.t==='star'||c.t==='bee'||c.t==='es'||(c.t==='mar'&&!c.g);
+  const goodLoc=(bull&&(c.atLo||/ขอบล่าง/.test(where)))||(bear&&(c.atHi||/ขอบบน/.test(where)));
+  let use;if(c.t==='doji')use='<span class="b66t warn">รอแท่งถัดไป</span> ไม่บอกทิศ';
+  else if(c.t==='bee'||c.t==='es')use=`<span class="b66t bad">อย่าใช้เปิด short</span> บน BTC ถูกแค่ ${P[1]} (แย่กว่าสุ่ม)`;
+  else if(mid)use='– อยู่กลางทาง ไม่ต้องสนใจ';
+  else if(goodLoc&&c.big&&c.close3)use=`<span class="b66t ok">นับเป็นตัวยืนยันได้</span> ครบ 4 ข้อ · เคยถูก ${P[2]}`;
+  else use=`ยังไม่ครบ: ${!goodLoc?'ไม่ได้อยู่ขอบที่ถูกฝั่ง ':''}${!c.big?'แท่งเล็ก (&lt;0.8 ATR) ':''}${!c.close3?'ปิดไม่สุด ':''}`;
+  return `<tr><td>${lab}</td><td><b>${P[0]}${c.t==='mar'?(c.g?' เขียว':' แดง'):''}</b></td><td>${where}</td><td>${use}</td></tr>`;}
+/* ---------- ④ ไม้ 2 ---------- */
+function b66Mai2(){let b=null,tf=null;for(const t of ['4h','1h','15m']){const x=b66Box(b66Closed(t));if(x&&!x.none&&!x.thin){b=x;tf=t;break;}}
+  let h='<span class="b66t bad">ไม่มีใบสั่ง</span> ไม้ 2 ระหว่างวันยังไม่มีวิธีไหนผ่าน backtest · เล่นเด้งขอบกรอบ 2020–26 ขาดทุนทุก TF (12 ธ.ค.)';
+  if(b){const f=x=>fmt(Math.round(x)),near=b.pos<=0.25?1:b.pos>=0.75?-1:0,cf={'4h':'1H','1h':'15m','15m':'5m'}[tf];
+    if(near){const L=near>0,ed=L?b.D:b.U,sl=L?b.D-0.25*b.at:b.U+0.25*b.at,tp=(b.U+b.D)/2;
+      h+=`<div style="margin-top:6px"><b>ถ้า Mark จะเล่นเอง (ไม่ผ่าน backtest):</b> ${L?'LONG':'SHORT'} เมื่อราคาอยู่แถว ${f(ed)}–${f(L?ed+0.2*b.W:ed-0.2*b.W)} + แท่ง ${cf} กลับตัวปิดยืนยัน · SL ${f(sl)} · TP เส้นกลาง ${f(tp)} · 0.005 BTC · หยุดเมื่อแพ้ 2 ไม้/วัน</div>`;}
+    else h+=`<div class="lbl" style="margin-top:6px">กรอบ ${tf.toUpperCase()} ราคาอยู่กลางกรอบ (${Math.round(b.pos*100)}%) · ไม่มีจุดให้เล่น</div>`;}
+  return h;}
+
+/* ---------- ⓪ อ่านตลาดวันนี้ (อ้างอิงคลัง FB/IG research/fb-ig-knowledge.md) ---------- */
+function b67Struct(d){if(!d||d.length<60)return 0;const P=zigzag(d,2).P.slice(1),H=P.filter(q=>q.type==='H').slice(-2),L=P.filter(q=>q.type==='L').slice(-2);if(H.length<2||L.length<2)return 0;
+  const hh=H[1].p>H[0].p,hl=L[1].p>L[0].p;return hh&&hl?1:(!hh&&!hl?-1:0);}
+function b67Read(){const f=fmt,r=[];const px=S.px;const d4=labClosed('4h',14400),d1=labClosed('1h',3600),d15=labClosed('15m',900),dd=smClosed();if(!d4||!d1||!dd||!px)return null;
+  const T=x=>x>0?'<b style="color:var(--long)">ขึ้น</b>':x<0?'<b style="color:var(--short)">ลง</b>':'<b style="color:var(--warn)">ไม่ชัด</b>';
+  const src=(st,t)=>`<span class="b66t ${st==='✅'?'ok':st==='❌'?'bad':'warn'}">${st} ${t}</span>`;let sc=0,side=0;
+  /* 1 top-down */const s4=b67Struct(d4),s1=b67Struct(d1),s15=b67Struct(d15);sc+=s4;
+  r.push([`โครงสร้าง 3 TF (ยอด/ก้น สูงขึ้นหรือต่ำลง): 4H ${T(s4)} · 1H ${T(s1)} · 15m ${T(s15)} → ให้เชื่อ 4H`,src('📚','ดู 3 กราฟพอ · Top-down H4→H1→M15 (FB 29 พ.ย.)')]);
+  /* 2 EMA50/200 */const em=(d)=>{const c=d.map(b=>b.c),e50=emaA(c,50).at(-1),e200=emaA(c,200).at(-1);return px>e50&&px>e200?1:px<e50&&px<e200?-1:0;};const e4=em(d4),e1=em(d1);sc+=e4;
+  const et=x=>x>0?'เหนือ EMA50+200 = หาแต่ buy':x<0?'ใต้ EMA50+200 = หาแต่ sell':'อยู่ระหว่างเส้น = ไม่ชัด';
+  r.push([`EMA50/200: 4H ${et(e4)} · 1H ${et(e1)}`,src('📚','EMA50/200 กรองฝั่ง (FB PAT Wealth 3 ธ.ค.)')]);
+  /* 3 BOS/CHoCH 1H */const P1=zigzag(d1,2).P.slice(1),lH=P1.filter(q=>q.type==='H').at(-1),lL=P1.filter(q=>q.type==='L').at(-1),c1=d1.at(-1).c;let bo=0,bt='ยังไม่หัก: ราคาอยู่ระหว่าง swing low '+f(lL?lL.p:0)+' – swing high '+f(lH?lH.p:0);
+  if(lH&&c1>lH.p){bo=1;bt=`แท่ง 1H ปิดเหนือ swing high ${f(lH.p)} = ${s1<0?'CHoCH (เริ่มเปลี่ยนเป็นขึ้น)':'BOS ขึ้น (ไปต่อ)'}`;}else if(lL&&c1<lL.p){bo=-1;bt=`แท่ง 1H ปิดใต้ swing low ${f(lL.p)} = ${s1>0?'CHoCH (เริ่มเปลี่ยนเป็นลง)':'BOS ลง (ไปต่อ)'}`;}sc+=bo;
+  r.push([`BOS/CHoCH 1H: ${bt}`,src('📚','BOS/CHoCH (FB 29 พ.ย.)')]);
+  /* 4 SMA10/40 daily */const cd=dd.map(b=>b.c),sm=(n)=>cd.slice(-n).reduce((a,b)=>a+b,0)/n,sa=sm(10)>sm(40)?1:-1;sc+=sa;
+  r.push([`SMA10/40 รายวัน: ${sa>0?'10 อยู่เหนือ 40 = ขาขึ้นใหญ่':'10 อยู่ใต้ 40 = ขาลงใหญ่'}`,src('✅','Track A ที่ใช้จริง (ผ่านทดสอบ)')]);
+  /* 5 wave */const w=b66Wave();if(w&&w.legs&&w.legs.length){const lg=w.legs.at(-1);r.push([`คลื่น: ขาล่าสุด ${w.big&&w.big.imp?lg.lab:''} ${T(lg.to<lg.from?-1:1)}${lg.prov?' (กำลังวิ่ง)':''} (ดูข้อ ①) · ใช้ดูว่าอยู่ช่วงไหนของภาพใหญ่`,src('❌','คู่มือ Elliott · เทรดตามขา wave ทดสอบแล้วล้ม (11 ธ.ค.)')]);}
+  else if(w)r.push([`คลื่น: ขาใหญ่ ${w.big&&w.big.dir<0?'ลง':'ขึ้น'} ยังวิ่งอยู่ (ดูข้อ ①)`,src('❌','คู่มือ Elliott · เทรดตามขา wave ทดสอบแล้วล้ม (11 ธ.ค.)')]);
+  /* 6 sideways: RSI + box */const rs=rsiA(d1.map(b=>b.c)).at(-1),b1=b66Box(d1),b4=b66Box(d4),inBox=(b1&&!b1.none)||(b4&&!b4.none);const sw=(rs>=40&&rs<=60)||inBox;
+  r.push([`ออกข้างไหม: RSI 1H ${rs.toFixed(0)} ${rs>=40&&rs<=60?'(40–60 = ไม่มีแรง)':'(มีแรงฝั่ง'+(rs>60?'ขึ้น)':'ลง)')} · กรอบ 1H/4H: ${inBox?'มี (ดูข้อ ②)':'ไม่มี'}`,src('❌','RSI 40–60 = ออกข้าง (FB FastBull 10 ธ.ค.) + กรอบ/สามเหลี่ยม (12 ธ.ค.) · เป็นตัวกรองล้ม ใช้แค่ป้าย')]);
+  /* 7 daily % */const td=S.k['1d']&&S.k['1d'].at(-1),ad=atrW(dd).at(-1);if(td){const rg=td.h-td.l;r.push([`วันนี้ราคาวิ่งไปแล้ว ${f(rg)} = ${(rg/ad*100).toFixed(0)}% ของการวิ่งปกติต่อวัน ${rg>0.8*ad?'→ วิ่งไปเยอะแล้ว อย่าไล่':'→ ยังไม่มาก'}`,src('📚','Daily % อย่าไล่ (FB พี่ใหญ่ 4 ธ.ค.)')]);}
+  /* 8 liquidity */const up=P1.filter(q=>q.type==='H'&&q.p>px).at(-1),dn=P1.filter(q=>q.type==='L'&&q.p<px).at(-1);
+  r.push([`กอง SL (สภาพคล่อง) ใกล้สุด: เหนือ ${up?f(up.p):'–'} · ใต้ ${dn?f(dn.p):'–'} → ราคามักไปกวาดแถวนี้ก่อน อย่าวาง SL ตรงเส้นนี้`,src('📚','ระวังโดนกวาด SL (FB The Guy Journey 6 ธ.ค.)')]);
+  r.push([`ยังไม่ได้อ่าน: OI / Funding / Liquidation และข่าว FOMC-CPI (แดชบอร์ดยังไม่มีข้อมูลนี้) → เช็คเองก่อนเข้า`,src('📚','OI+Funding (FB Earthh Evans 10 ธ.ค.) · คืนข่าวใหญ่ให้รอ')]);
+  side=sc>=2?1:sc<=-2?-1:0;const word=side>0?'เอียงขึ้น':side<0?'เอียงลง':(sw?'ออกข้าง / ไม่ชัด':'ไม่ชัด');
+  return {side,sc,word,sw,r};}
+function b67HTML(){const o=b67Read();if(!o)return '<span class="lbl">ข้อมูลยังไม่พอ</span>';const col=o.side>0?'var(--long)':o.side<0?'var(--short)':'var(--warn)';
+  return `<div style="font-size:15px;margin:2px 0 8px">ภาพรวม: <b style="color:${col}">${o.word}</b> <span class="lbl">(คะแนน ${o.sc>0?'+':''}${o.sc} จาก 4 ข้อหลัก: โครงสร้าง 4H · EMA 4H · BOS 1H · SMA รายวัน${o.sw&&o.side?' · แต่มีสัญญาณออกข้าง ระวัง':''})</span></div>`+
+  `<table class="b66tb"><tr><th>#</th><th>อ่านได้ว่า</th><th>อ้างอิงความรู้ข้อไหน · ผลทดสอบ</th></tr>`+o.r.map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')+`</table>`+
+  `<div class="lbl">✅ ผ่านทดสอบ · 📚 ยังไม่ได้ทดสอบ (ความรู้) · ❌ ทดสอบแบบกฎตายตัวแล้วล้ม (เอามาช่วยอ่านเท่านั้น) · ภาพรวมนี้คือการอ่านตลาด ไม่ใช่สัญญาณเข้า · ที่มา: research/fb-ig-knowledge.md</div>`;}
+function b66Render(){try{const el=$('b66');if(!el)return;try{$('b67').innerHTML=b67HTML();}catch(e){console.log('b67',e);}const w=b66Wave();
+  const bx={};for(const t of ['5m','15m','1h','4h'])bx[t]=b66Box(b66Closed(t));
+  $('b66w').innerHTML=b66WaveHTML(w);
+  $('b66b').innerHTML=b66Chart()+`<table class="b66tb"><tr><th>TF</th><th>กรอบ</th><th>ราคาอยู่</th><th>สถานะ</th></tr>`+[['4h','4H'],['1h','1H'],['15m','15m'],['5m','5m']].map(([t,l])=>b66BoxRow(t,l)).join('')+`</table><div class="lbl">ถ้าแท่งปิดนอกเส้น = กรอบพัง · กรอบแคบกว่าค่าเทรด×4 ไม่คุ้มเล่น</div>`;
+  $('b66c').innerHTML=`<table class="b66tb"><tr><th>TF</th><th>แท่งที่ปิดล่าสุด</th><th>อยู่ตรงไหน</th><th>ใช้ได้ไหม</th></tr>`+[['5m','5m'],['15m','15m'],['30m','30m'],['1h','1H'],['4h','4H'],['1d','1D']].map(([t,l])=>b66CandleRow(t,l,bx[t])).join('')+`</table><div class="lbl">นับเป็นตัวยืนยันเฉพาะเมื่อ: อยู่ขอบกรอบ/ก้น-ยอด 20 แท่ง ฝั่งที่ถูก + ปิดแล้ว + ปิดใน 1/3 ฝั่งที่ถูก + ใหญ่ ≥ 0.8×ATR · % = ผลจริงบน BTC 1H/4H 2019–26 (แท่งเทียนเดี่ยวๆ ≈ โยนเหรียญ)</div>`;
+  $('b66m').innerHTML=b66Mai2();}catch(e){console.log('b66',e);}}
+(function(){const c=document.createElement('style');c.textContent=`#b66 .b66g{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}@media(max-width:900px){#b66 .b66g{grid-template-columns:1fr}}
+#b66 .b66s{border:1px solid var(--line);padding:10px 12px;background:var(--surf2);margin-bottom:12px;min-width:0}#b66 h3{font-size:14px;margin:0 0 6px;color:var(--ink)}
+#b66 .b66lv{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}#b66 .b66lv span{border:1px solid var(--line);padding:1px 7px;font-size:12.5px}#b66 .b66lv span.on{border-color:#B48CFF;color:#B48CFF}
+#b66 .b66t{font-size:11.5px;padding:0 6px;border:1px solid currentColor;margin:0 2px;white-space:nowrap}#b66 .b66t.ok{color:var(--long)}#b66 .b66t.warn{color:var(--warn)}#b66 .b66t.bad{color:var(--short)}
+#b66 .b66tb td,#b66 .b66tb th{padding:4px 6px;font-size:12.5px;vertical-align:top}`;document.head.appendChild(c);})();
+setInterval(async()=>{await b66Tick5();b66Render();},30000);setTimeout(async()=>{await b66Tick5();b66Render();},4000);
+
+function b66Wc(wc){try{const w=b66Wave();if(!w||!wc)return wc;const b=w.big,dn=b.dir<0;let t='คลื่นใหญ่ 4H: ขา'+(dn?'ลง':'ขึ้น')+(b.imp?' ครบ 5 แล้ว':b.running?' กำลังวิ่ง ยังนับครบ 5 ไม่ได้':' (นับ 5 ไม่ได้)');
+ if(w.broke)t+=' · ราคาผ่านจุดจบแล้ว นับใหม่';else if(w.legs.length&&b.imp){const l=w.legs[w.legs.length-1];t+=' · ตอนนี้ '+(w.legs.length<=3?'ขา '+l.lab+' ของ A-B-C':l.lab);}
+ t+=' · ย่อย 1H ขาที่ '+(w.subs.length-1)+(w.subs.length-1>5?' (ซับซ้อน)':'');wc.txt=t;}catch(e){}return wc;}
 </script>
 </body>
 </html>

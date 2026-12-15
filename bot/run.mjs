@@ -162,9 +162,11 @@ async function readLog() {
 await readLog();
 if (process.env.TEST_LOG) for (const [i, x] of process.env.TEST_LOG.split(',').entries()) dayRes['t' + i] = x;
 const nLoss = Object.values(dayRes).filter(x => x === 'loss').length, nTrades = Object.keys(dayRes).length;
+// v39.24 (Mark 15 Dec "หยุดไปก่อน"): Track B alerts OFF. Set env B_ALERTS=on to bring them back.
+const B_OFF = process.env.B_ALERTS !== 'on';
 const bStop = nLoss >= 2 || nTrades >= 3;
 console.log('B today', { nTrades, nLoss, bStop });
-if (bStop && !st.fired['stop:' + today]) {
+if (!B_OFF && bStop && !st.fired['stop:' + today]) {
   await push('🛑 หยุด B วันนี้', (nLoss >= 2 ? 'แพ้ครบ ' + nLoss + ' ไม้แล้ว' : 'เทรดครบ ' + nTrades + ' ไม้แล้ว') + ' (ตามกฎ)\nบอทจะไม่เตือน B จนถึงพรุ่งนี้ · SMA ยังเตือนตามปกติ', 4, ['octagonal_sign']);
   st.fired['stop:' + today] = now; changed = true;
 }
@@ -176,7 +178,7 @@ const tapActions = key => [
 // ---------- Track B: new "go" signals (one per card: ไม้ 1 / ไม้ 2) ----------
 const goNow = R.plans.filter(e => e.vk === 'go');
 for (const e of R.plans) {
-  if (e.vk !== 'go' || bStop) continue;
+  if (B_OFF || e.vk !== 'go' || bStop) continue;
   const key = 'bgo:' + e.key;
   if (st.fired[key]) continue;
   // v39.18 (Mark 10 Dec): grid card keys change when the 1H box edges move, so the same trade re-alerted every hour.
@@ -208,7 +210,7 @@ for (const e of R.plans) {
 // v39.16 (Mark 9 Dec): low priority (no sound), one per card; the loud alert still comes when it turns 'go'.
 st.hu = st.hu || {};
 for (const e of R.plans) {
-  if (bStop || !(e.vk === 'wait' || e.vk === 'late') || !isFinite(e.entry)) continue;
+  if (B_OFF || bStop || !(e.vk === 'wait' || e.vk === 'late') || !isFinite(e.entry)) continue;
   const slot = e.slot + ':' + e.T, prev = st.hu[slot];
   if (prev && (prev.k === e.key || (Math.abs(prev.e - e.entry) < 300 && now - prev.t < 3 * 36e5))) continue;
   const L = e.T > 0;
@@ -236,13 +238,13 @@ const day = new Date(now).toLocaleDateString('en-CA', { timeZone: TZ });
 if (FORCE || (hourMel >= 8 && hourMel < 11 && st.daily !== day)) {
   const sd = e => e.vk === 'off' && e.slot === 2 ? 'ไม้ 2: ไม่มีใบสั่ง (ยังไม่มีวิธีระหว่างวันที่ผ่าน backtest)' : 'ไม้ ' + e.slot + ' ' + (e.T > 0 ? '▲ LONG' : '▼ SHORT') + ': ' + vkTxt[e.vk] + (e.vk === 'go' ? ' · เข้า ' : ' · (ถ้าครบเงื่อนไข) เข้า ') + fmt(e.entry) + ' SL ' + fmt(e.SL) + ' TP ' + fmt(e.TP);
   const msg = [
-    'ℹ สรุปข้อมูลเท่านั้น ไม่ใช่สัญญาณเข้า · เข้าเฉพาะตอนมีแจ้งเตือนดัง "เข้าได้"',
+    B_OFF ? 'ℹ สรุปข้อมูลเท่านั้น · แจ้งเตือนดังมีแค่ A (SMA เส้นตัด)' : 'ℹ สรุปข้อมูลเท่านั้น ไม่ใช่สัญญาณเข้า · เข้าเฉพาะตอนมีแจ้งเตือนดัง "เข้าได้"',
     'ราคา ' + fmt(R.px) + ' · ' + melTime(now),
     R.box ? 'ภาพใหญ่: ออกข้าง ' + R.box.kind + ' ' + fmt(R.box.D) + '–' + fmt(R.box.U) : 'รายวัน ' + (R.dirD > 0 ? 'ขึ้น' : R.dirD < 0 ? 'ลง' : 'ออกข้าง') + ' · 4H ' + (R.dir4 > 0 ? 'ขึ้น' : R.dir4 < 0 ? 'ลง' : 'ออกข้าง'),
     R.fc && R.fc.target ? 'ขาถัดไป: ' + (R.fc.dir > 0 ? '▲ ขึ้น' : '▼ ลง') + 'ไปแถว ' + fmt(R.fc.target) : '',
-    ...R.plans.map(sd),
+    ...(B_OFF ? ['B: ปิดแจ้งเตือนไว้ (Mark 15 ธ.ค.)'] : R.plans.map(sd)),
     'A (SMA): ' + strip(R.smTitle),
-    'B วันนี้: ' + nTrades + '/3 ไม้ · แพ้ ' + nLoss + '/2' + (bStop ? ' · หยุดแล้ว' : ''),
+    B_OFF ? '' : 'B วันนี้: ' + nTrades + '/3 ไม้ · แพ้ ' + nLoss + '/2' + (bStop ? ' · หยุดแล้ว' : ''),
     srcLine || 'ข้อมูล Binance Futures',
     'บอทเช็กทุก ~10 นาที เตือนเฉพาะสัญญาณใหม่'];
   await push(FORCE ? '✅ ทดสอบแจ้งเตือน BTC' : '☀ สรุปเช้า BTC', msg.filter(Boolean).join('\n'), 2, ['spiral_notepad']);
